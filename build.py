@@ -810,7 +810,7 @@ _sec = [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer
         {"key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups"}]
 _imm = [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]
 _vc = {"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": True, "trailingSlash": True,
-  "buildCommand": "python3 build.py && rm -rf build.py blog_data.py dev-server.js README.txt _headers _redirects __pycache__",
+  "outputDirectory": ".", "buildCommand": "python3 build.py && rm -rf build.py blog_data.py dev-server.js README.txt _headers _redirects __pycache__",
   "rewrites": [{"source": "/api/contact/", "destination": "/api/contact"}, {"source": "/api/admin/", "destination": "/api/admin"}],
   "redirects": [{"source": "/:path*", "has": [{"type": "host", "value": "www.azdriving.co.uk"}], "destination": "https://azdriving.co.uk/:path*", "permanent": True}] + [{"source": f"/{k}.html", "destination": f"/{k}/", "permanent": True} for k in PAGES if k != 'index']
     + [{"source": "/index.html", "destination": "/", "permanent": True}, {"source": "/home", "destination": "/", "permanent": True}, {"source": "/home/", "destination": "/", "permanent": True}],
