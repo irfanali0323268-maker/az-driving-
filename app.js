@@ -83,8 +83,8 @@ const nm=v('n').split(' ')[0],how=$('#m').value;
 f.innerHTML='<div class="ok" role="status"><span class="okc" aria-hidden="true">✓</span><h2>Thank you, <span class="nm"></span>!</h2><p>Your enquiry has been sent to AZ Driving School. We will get back to you by <b class="hw"></b> as soon as we can.</p><button class="btn" type="button">Send another enquiry</button></div>';
 $('.nm',f).textContent=nm;$('.hw',f).textContent=how.toLowerCase();$('.ok .btn',f).onclick=()=>location.reload();f.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
 catch(err){btn.disabled=false;btn.textContent=label;st.className='fine bad';
-const tx='Hi AZ Driving School, my name is '+v('n')+'. Phone: '+v('p')+'. Email: '+v('e')+'. Course: '+$('#c').value+'. Location: '+$('#l').value+'.'+(v('g')?' Message: '+v('g'):''),wa='https://wa.me/447380323268?text='+encodeURIComponent(tx),ml='mailto:info@azdriving.co.uk?subject='+encodeURIComponent('Enquiry from '+v('n'))+'&body='+encodeURIComponent(tx);
-st.innerHTML='Sorry, we could not send your enquiry just now. Your details are saved above, so just tap <a href="'+wa+'" target="_blank" rel="noopener">send via WhatsApp</a> or <a href="'+ml+'">send by email</a> (already filled in), or call <a href="tel:+447380323268">+44 7380 323268</a>.'}}}
+const tx='Hi AZ Driving School, my name is '+v('n')+'. Phone: '+v('p')+'. Email: '+v('e')+'. Course: '+$('#c').value+'. Location: '+$('#l').value+'.'+(v('g')?' Message: '+v('g'):''),wa='https://wa.me/'+AZ.wa+'?text='+encodeURIComponent(tx),ml='mailto:'+AZ.email+'?subject='+encodeURIComponent('Enquiry from '+v('n'))+'&body='+encodeURIComponent(tx);
+st.innerHTML='Sorry, we could not send your enquiry just now. Your details are saved above, so just tap <a href="'+wa+'" target="_blank" rel="noopener">send via WhatsApp</a> or <a href="'+ml+'">send by email</a> (already filled in), or call <a href="tel:'+AZ.phoneD+'">'+AZ.phone+'</a>.'}}}
 /* 3D gallery */
 const cf=$('#cf');if(cf){const cs=$$('.cc',cf),S=cs.length;let a=0,lk=0;cf.classList.add('on');
 function lay(){const cw=Math.min(330,cf.clientWidth*.7);cf.style.height=cw*1.33+70+'px';cs.forEach((c,i)=>{let r=i-a;if(r>S/2)r-=S;if(r<-S/2)r+=S;const x=Math.abs(r);c.style.width=cw+'px';c.style.height=cw*1.33+'px';c.style.zIndex=9-x;c.style.opacity=x>2?0:1;c.style.pointerEvents=x>2?'none':'auto';c.classList.toggle('ac',!r);c.setAttribute('aria-hidden',x>0?'true':'false');c.style.transform=`translate(-50%,-50%) translateX(${r*cw*.6}px) translateZ(${-x*220}px) rotateY(${-r*14}deg) scale(${1-x*.1})`})}
@@ -249,3 +249,67 @@ v.addEventListener('volumechange',ss);v.addEventListener('play',ss);v.addEventLi
 const go=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{})};
 if('IntersectionObserver'in window){new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)go();else if(!v.paused)v.pause()}),{threshold:.35}).observe(v)}else go();
 v.addEventListener('play',sync);v.addEventListener('pause',sync);v.addEventListener('ended',sync);sync()})})();
+
+/* ===== planner (course finder + cost estimate) and readiness check ===== */
+(function(){
+const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pl=q('.pl');
+if(pl){
+ let P={},C=[];try{P=JSON.parse(pl.dataset.prices);C=JSON.parse(pl.dataset.courses)}catch(e){}
+ const cn=n=>C.find(c=>c[0]===n)||[n,''],link=n=>'/contact/?course='+encodeURIComponent(n).replace(/%20/g,'+');
+ const tabs=qa('.pl-tabs button',pl),panes=qa('.pl-pane',pl);
+ const pick=b=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});panes.forEach(p=>p.hidden=p.dataset.p!==b.dataset.m)};
+ tabs.forEach((b,i)=>{b.onclick=()=>pick(b);b.onkeydown=e=>{const k=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!k)return;e.preventDefault();const n=tabs[(i+k+tabs.length)%tabs.length];pick(n);n.focus()}});
+ const val=n=>(q('input[name='+n+']:checked',pl)||{}).value;
+ function course(){
+  const exp=val('exp'),goal=val('goal'),gear=val('gear');
+  const gc=gear==='man'?'Manual Driving Lessons':gear==='auto'?'Automatic Driving Lessons':null;
+  let main,why,alt=[];
+  if(goal==='fast'){main='Intensive Driving Lessons';why='You want to move quickly, so concentrated lessons suit you. Ask us about availability and durations.'}
+  else if(goal==='skills'&&exp!=='new'){main='Motorway Driving Lessons';why='You want extra skills. Motorway confidence is a great place to start.'}
+  else if(exp==='back'){main='Refresher Driving Lessons';why='Lessons that start exactly where you are today, to rebuild your confidence.'}
+  else if(exp==='new'){main='Beginner Driving Lessons';why='Start from lesson one at your own pace, with clear explanations and plenty of practice.'}
+  else{main=gc||'Beginner Driving Lessons';why='Build on what you have already learned, with honest feedback on what to practise next.'}
+  if(gc&&gc!==main)alt.push(gc);
+  if(goal==='skills'&&main!=='Motorway Driving Lessons')alt.push('Motorway Driving Lessons');
+  if(goal==='skills'||exp==='back')alt.push('Pass Plus');
+  if(goal==='calm'&&gear!=='auto'&&alt.indexOf('Automatic Driving Lessons')<0&&main!=='Automatic Driving Lessons')alt.push('Automatic Driving Lessons');
+  alt=alt.filter((x,i)=>x!==main&&alt.indexOf(x)===i).slice(0,3);
+  const m=cn(main);
+  q('#pl-rc').innerHTML='<span class="k">We would suggest</span><div class="main">'+esc(main)+'</div><p>'+esc(why)+'</p><div class="row"><a class="btn p gold" href="'+link(main)+'">Book this course</a><a class="btn" href="/driving-courses/#'+main.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'">See course details</a></div>'
+   +(alt.length?'<p style="margin:18px 0 0"><span class="k">Also worth a look</span></p><div class="pl-alt">'+alt.map(a=>'<a href="'+link(a)+'"><b>'+esc(a)+'</b><span>'+esc(cn(a)[1])+'</span></a>').join('')+'</div>':'');
+ }
+ qa('input[type=radio]',pl).forEach(i=>i.addEventListener('change',course));course();
+ const hr=q('#pl-h2'),ar=q('#pl-area'),it=q('#pl-in'),hv=q('#pl-hv'),re=q('#pl-re');
+ function est(){
+  const d=P[ar.value];if(!d)return;const h=+hr.value;hv.textContent=h;hr.style.setProperty('--p',((h-10)/70*100)+'%');hr.setAttribute('aria-valuetext',h+' hours');
+  let left=h,tot=0,parts=[];
+  const ip=d.intro||0;if(it.checked&&left>=2&&ip){tot+=ip;left-=2;parts.push('First 2 lessons (2h) · £'+ip)}
+  const best=[0],pick=[];
+  for(let i=1;i<=left;i++){best[i]=Infinity;[[1,d.std],[5,d.b5],[10,d.b10]].forEach(([n,p])=>{if(i>=n&&best[i-n]+p<=best[i]){best[i]=best[i-n]+p;pick[i]=n}})}
+  const cnt={1:0,5:0,10:0};for(let i=left;i>0;i-=pick[i])cnt[pick[i]]++;
+  tot+=best[left]||0;tot=Math.round(tot*100)/100;
+  if(cnt[10])parts.push(cnt[10]+' × Block of 10 · £'+(cnt[10]*d.b10).toLocaleString('en-GB'));
+  if(cnt[5])parts.push(cnt[5]+' × Block of 5 · £'+(cnt[5]*d.b5).toLocaleString('en-GB'));
+  if(cnt[1])parts.push(cnt[1]+' × Standard lesson · £'+(cnt[1]*d.std).toLocaleString('en-GB'));
+  const save=Math.max(0,d.std*h-tot),avg=(tot/h).toFixed(2).replace(/\.00$/,'');
+  const msg='Hi AZ Driving School, I used your lesson planner: about '+h+' hours in '+d.name+', estimated £'+tot+'. Could you confirm availability and pricing?';
+  re.innerHTML='<div class="est"><div class="tot">£'+tot.toLocaleString('en-GB')+'</div><div><p style="margin:0 0 10px"><b>About £'+avg+' per hour</b> across '+h+' hours in '+esc(d.name)+(save?'. That is roughly <b>£'+save+' less</b> than paying the standard rate for every hour.':'.')+'</p><ul>'+parts.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></div></div>'
+   +'<div class="row"><a class="btn p gold" href="https://wa.me/'+AZ.wa+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Ask about this plan on WhatsApp</a><a class="btn" href="/contact/">Send an enquiry</a></div>';
+ }
+ [hr,ar,it].forEach(e=>e.addEventListener('input',est));
+ qa('.pl-pre button',pl).forEach(b=>b.onclick=()=>{hr.value=b.dataset.h;qa('.pl-pre button',pl).forEach(x=>x.classList.toggle('on',x===b));est()});
+ hr.addEventListener('input',()=>qa('.pl-pre button',pl).forEach(x=>x.classList.toggle('on',x.dataset.h===hr.value)));
+ est();
+}
+const rd=qa('.rd');
+if(rd.length){
+ const ring=q('#rd-c'),num=q('#rd-n'),msg=q('#rd-m'),C=326.7,K='azRdy';let saved=[];
+ try{saved=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+ rd.forEach((c,i)=>{c.checked=!!saved[i];c.addEventListener('change',upd)});
+ function upd(){const n=rd.filter(c=>c.checked).length,t=rd.length;ring.style.strokeDashoffset=C*(1-n/t);num.textContent=n+'/'+t;
+  msg.textContent=n===t?'Brilliant. You look well prepared. Chat with your instructor about booking your test.':n>=t-2?'Nearly there. Your instructor can help with the last steps.':n?'Good progress. Keep going, a little at a time.':'Tick the boxes as you go.';
+  try{localStorage.setItem(K,JSON.stringify(rd.map(c=>c.checked)))}catch(e){}}
+ upd();
+}
+})();

@@ -1,4 +1,5 @@
 /* Local test server: serves the site AND runs api/contact.js (so the form can send email on localhost).
+   Also serves the secret admin address (printed when it starts) and /api/admin: saving there rewrites content.json and runs build.py here.
    Usage:  1) fill SMTP_HOST / SMTP_USER / SMTP_PASS inside api/contact.js (or put them in a .env.local file)
            2) run   node dev-server.js     3) open http://localhost:3000  */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,16 +11,17 @@ for (const name of ['.env.local', '.env.local.txt', '.env']) {
     console.log('Loaded settings from ' + name); break;
   } catch (e) { /* try next */ }
 }
-const contact = require('./api/contact.js');
+const API = { contact: require('./api/contact.js'), admin: require('./api/admin.js') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
-  if (url.replace(/\/$/, '') === '/api/contact') {
+  const apiName = (url.replace(/\/$/, '').match(/^\/api\/(contact|admin)$/) || [])[1];
+  if (apiName) {
     let raw = ''; req.on('data', c => raw += c); req.on('end', async () => {
       req.body = raw; res.status = c => { res.statusCode = c; return res; };
       res.json = o => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); return res; };
-      try { await contact(req, res); } catch (e) { console.error(e); res.status(500).json({ ok: false, error: 'server' }); }
+      try { await API[apiName](req, res); } catch (e) { console.error(e); res.status(500).json({ ok: false, error: 'server' }); }
     }); return;
   }
   let f = path.join(__dirname, path.normalize(url));
@@ -41,4 +43,5 @@ http.createServer((req, res) => {
     res.setHeader('Content-Length', st.size);
     fs.createReadStream(f).pipe(res);
   });
-}).listen(3000, () => console.log('AZ Driving School running at http://localhost:3000'));
+}).listen(3000, () => { console.log('AZ Driving School running at http://localhost:3000');
+  fs.readdirSync(__dirname).filter(n => /^az-ctrl-/.test(n)).forEach(n => console.log('Admin panel:                 http://localhost:3000/' + n + '/')); });

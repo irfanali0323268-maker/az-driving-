@@ -1,0 +1,11 @@
+{
+  "updated": "2026-11-14",
+  "intro_price": 60,
+  "prices": {
+    "gl": { "standard": 40, "block5": 190, "block10": 370, "pass_plus": 250, "motorway_refresher": 85, "eco": 90 },
+    "st": { "standard": 45, "block5": 215, "block10": 430, "pass_plus": 250, "motorway_refresher": 90, "eco": 90 }
+  },
+  "contact": { "phone": "+44 7380 323268", "email": "info@azdriving.co.uk" },
+  "fees": { "provisional": 34, "theory": 23, "practical_weekday": 62, "practical_evening": 75 },
+  "banner": { "enabled": false, "text": "", "link_text": "", "link_url": "" }
+}

@@ -1,0 +1,28 @@
+# Runs build.py whenever content.json changes (e.g. saved from /admin/), commits the regenerated pages, and Vercel publishes them.
+name: Rebuild site
+on:
+  push:
+    paths: ['content.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 build.py
+      - name: Commit regenerated pages
+        run: |
+          git config user.name "AZ Admin Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "Rebuild site from content.json" && git push; fi

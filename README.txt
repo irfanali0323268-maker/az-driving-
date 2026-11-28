@@ -60,3 +60,39 @@ Blog restored: build.py + style.css had lost the blog code in an older upload; b
 Video files: assets/video/ (4 MB, compressed from 15 MB). To replace, overwrite the mp4 + poster with the same names, run python3 build.py.
 SITELINKS: Google chooses them itself. After deploy, in Search Console request indexing for /, /videos/, /blog/, /pricing/, /driving-courses/,
 /about-us/, /contact/ and resubmit sitemap.xml. Sitelinks usually appear within a few weeks once the site is crawled and the brand name is searched.
+
+UPDATE 28 Nov 2026 (premium + useful upgrade)
+Look: gold-foil headings and numbers, glossy specular highlights on glass cards, subtle film grain (desktop), animated gold border on the "Best value" card,
+rotating halo behind the hero logo, gold gel buttons, deep-navy luxury CTA band, scrolling trust strip on the home page.
+Useful: Lesson planner on / and /pricing/ ("Find my course" quiz + "Estimate my cost" calculator using the real prices in build.py PRICES,
+with a pre-filled WhatsApp message), and a "Test-ready?" checklist with progress ring on /driving-theory-test/ (ticks are remembered on the visitor's device).
+Edit prices in build.py PRICES and the planner updates automatically. Then run: python3 build.py
+
+ADMIN PANEL (added 28 Nov 2026)  ->  https://azdriving.co.uk/az-ctrl-4628181c2515/   (secret address: bookmark it, never share or link it)
+What you can change there: all lesson prices (both areas), the First 2 lessons price, phone/WhatsApp, email, theory/practical/licence fees,
+and an announcement banner shown at the top of every page. Prices, FAQ answers, blog guides, schema (Google results), llms.txt, the lesson
+planner and the WhatsApp links all update together, so nothing is left showing an old price.
+Everything is stored in ONE file, content.json. Saving commits it to GitHub; the "Rebuild site" Action (.github/workflows/rebuild.yml) runs
+build.py and Vercel publishes. The panel shows "Live" once the new version is on the site. History tab lets you restore an earlier version.
+
+ONE-TIME SETUP (about 5 minutes)
+  1. Repo must be on GitHub (keep it PRIVATE) and the Vercel project connected to it.
+  2. GitHub > Settings > Developer settings > Fine-grained tokens > Generate. Only this repo, Permissions > Contents = Read and write.
+  3. Vercel > Project > Settings > Environment Variables, add:
+       GITHUB_TOKEN  = the token from step 2
+       ADMIN_SECRET  = any long random text
+       ADMIN_PASSWORD = (recommended) your own new password. It overrides the built-in one.
+  4. Redeploy. Open /admin/ and sign in.
+  Test on your computer first:  node dev-server.js  (it prints the admin address)  (saves rewrite content.json and run build.py locally).
+SECURITY: password is checked server-side (scrypt hash, never plain text), session cookie is HttpOnly + SameSite=Strict and lasts 8 hours,
+5 wrong attempts lock that visitor for 15 minutes, the panel is on a secret address (/admin/ gives 404), noindex, and deliberately NOT listed in robots.txt or the sitemap, and every value is validated on the server.
+NOT editable from the panel on purpose: the video transcript on /videos/ (it mirrors text burned into the video file: GBP 30 offer + old phone).
+If you ever change the phone number, re-export the promo video too, then update TRANSCRIPT in build.py.
+
+EXTRA PROTECTION (recommended, 5 minutes)
+  2-STEP SIGN-IN: run  node tools/make-2fa.js , add the key to Google/Microsoft Authenticator on your phone, then set
+    ADMIN_TOTP_SECRET in Vercel. From then on sign-in needs the password AND the 6-digit code (each code works once).
+  ONLY YOUR IP: set ADMIN_ALLOW_IPS in Vercel to your IP address(es), comma separated. Everyone else gets a plain 404.
+    (Skip this if your home/mobile IP changes often.)
+  CHANGE THE SECRET ADDRESS: rename the az-ctrl-... folder and change ADMIN_DIR in build.py to the same name, run python3 build.py, push.
+  LOCKOUTS: 5 wrong tries lock one visitor for 15 min; 25 wrong tries from anyone lock everyone for 10 min.

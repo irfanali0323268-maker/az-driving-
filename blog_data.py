@@ -124,14 +124,14 @@ POSTS = [
 <li><b>Take a mock test.</b> Time yourself so the real thing feels familiar.</li>
 </ol>
 <h2>Booking: use GOV.UK only</h2>
-<p>The theory test is booked on the official GOV.UK service. At the time of writing the fee is &pound;23. Some unofficial websites add extra charges for the same booking, so always start from <a href="https://www.gov.uk/book-theory-test" target="_blank" rel="noopener">the official GOV.UK page</a>. If you do not pass, you can rebook after a short wait, so do not be discouraged.</p>
+<p>The theory test is booked on the official GOV.UK service. At the time of writing the fee is &pound;[[fee_theory]]. Some unofficial websites add extra charges for the same booking, so always start from <a href="https://www.gov.uk/book-theory-test" target="_blank" rel="noopener">the official GOV.UK page</a>. If you do not pass, you can rebook after a short wait, so do not be discouraged.</p>
 <p>Once your theory test is behind you, you can focus on the road. Browse our <a href="/driving-courses/">driving courses</a> or <a href="/contact/">book your first lesson</a>. Need a provisional licence first? See our <a href="/blog/provisional-licence-guide/">provisional licence guide</a>.</p>'''),
 
  dict(
   slug='cost-of-learning-to-drive',
   title='How Much Does It Cost to Learn to Drive in Gloucester?',
   seo='Cost of Learning to Drive in Gloucester | AZ Driving School',
-  desc='What learning to drive costs in Gloucester: lessons from £40 an hour, block discounts, provisional licence, theory and practical test fees explained.',
+  desc='What learning to drive costs in Gloucester: lessons from £[[std_gl]] an hour, block discounts, provisional licence, theory and practical test fees explained.',
   img='/assets/courses/course-8.webp', tag='Costs', mins=5,
   excerpt='Lessons, block bookings and government fees, added up in plain English.',
   related=['how-many-driving-lessons-do-you-need', 'manual-or-automatic-driving-lessons', 'provisional-licence-guide'],
@@ -139,20 +139,20 @@ POSTS = [
 <h2>1. Driving lessons</h2>
 <p>Lessons are the biggest part of the cost, and the number you need varies from learner to learner (see <a href="/blog/how-many-driving-lessons-do-you-need/">how many lessons do you need?</a>). Our current prices are:</p>
 <ul>
-<li><b>Gloucester:</b> from &pound;40 an hour.</li>
-<li><b>Stroud, Tewkesbury and Cheltenham:</b> from &pound;45 an hour.</li>
-<li><b>First two lessons (2 hours):</b> &pound;60, so you can meet your instructor and get started.</li>
+<li><b>Gloucester:</b> from &pound;[[std_gl]] an hour.</li>
+<li><b>Stroud, Tewkesbury and Cheltenham:</b> from &pound;[[std_st]] an hour.</li>
+<li><b>First two lessons (2 hours):</b> &pound;[[intro]], so you can meet your instructor and get started.</li>
 <li><b>Block bookings:</b> buying lessons in blocks of 5 or 10 costs less than paying one lesson at a time.</li>
 </ul>
 <p>Always check our <a href="/pricing/">pricing page</a> for the latest rates, including Pass Plus, motorway and refresher lessons.</p>
 <h2>2. Government fees</h2>
 <p>At the time of writing, GOV.UK lists these fees:</p>
 <ul>
-<li><b>Provisional licence:</b> &pound;34 online.</li>
-<li><b>Theory test:</b> &pound;23.</li>
-<li><b>Practical test:</b> &pound;62 on weekdays, &pound;75 evenings, weekends and bank holidays.</li>
+<li><b>Provisional licence:</b> &pound;[[fee_prov]] online.</li>
+<li><b>Theory test:</b> &pound;[[fee_theory]].</li>
+<li><b>Practical test:</b> &pound;[[fee_wd]] on weekdays, &pound;[[fee_ev]] evenings, weekends and bank holidays.</li>
 </ul>
-<p>That is &pound;119 for a weekday practical test if everything goes first time. Fees can change, so confirm them on GOV.UK. Re-taking a test means paying the fee again.</p>
+<p>That is &pound;[[fee_total]] for a weekday practical test if everything goes first time. Fees can change, so confirm them on GOV.UK. Re-taking a test means paying the fee again.</p>
 <h2>3. Extras to budget for</h2>
 <ul>
 <li>Using your instructor&rsquo;s car for the test, if charged.</li>
@@ -160,7 +160,7 @@ POSTS = [
 <li>Theory revision materials, though many good resources are free.</li>
 </ul>
 <h2>A simple way to estimate</h2>
-<p>Multiply your expected number of lessons by the hourly rate, then add the government fees. As an example only, 30 hours at &pound;40 is &pound;1,200, plus &pound;119 in fees. Your own number will depend on your progress, so treat it as a rough guide.</p>
+<p>Multiply your expected number of lessons by the hourly rate, then add the government fees. As an example only, 30 hours at &pound;[[std_gl]] is &pound;[[ex30]], plus &pound;[[fee_total]] in fees. Your own number will depend on your progress, so treat it as a rough guide.</p>
 <h2>Ways to keep costs down</h2>
 <ul>
 <li>Choose block bookings for a lower price per hour.</li>
@@ -211,7 +211,7 @@ POSTS = [
 <li>Proof of identity, such as a valid passport.</li>
 <li>Your National Insurance number, if you know it.</li>
 <li>Your addresses for the last three years.</li>
-<li>A way to pay the fee. At the time of writing it is &pound;34 online.</li>
+<li>A way to pay the fee. At the time of writing it is &pound;[[fee_prov]] online.</li>
 </ul>
 <h2>How to apply</h2>
 <ol>
@@ -226,7 +226,7 @@ POSTS = [
 <h2>What to do next</h2>
 <ol>
 <li>Start your <a href="/driving-theory-test/">theory test</a> revision. You need your licence number to book it.</li>
-<li>Book your <a href="/contact/">first lessons</a>. Our first two lessons (2 hours) are &pound;60, so you can meet your instructor.</li>
+<li>Book your <a href="/contact/">first lessons</a>. Our first two lessons (2 hours) are &pound;[[intro]], so you can meet your instructor.</li>
 <li>Read our tips on <a href="/blog/theory-test-tips/">passing the theory test first time</a>.</li>
 </ol>
 <p>You must have your provisional licence with you whenever you drive as a learner. Questions? Check our <a href="/faqs/">FAQs</a> or <a href="/contact/">contact us</a>.</p>'''),
