@@ -2,12 +2,22 @@
   AZ Driving School - admin panel API  (Vercel serverless function, no npm packages)
   Used by /admin/ to log in and to change prices, offers, contact details, government fees and the banner.
 
-  HOW IT WORKS
-    Everything you can change lives in ONE file: content.json. Saving in the panel commits that file to your GitHub repo.
-    The GitHub Action "Rebuild site" (.github/workflows/rebuild.yml) then runs build.py and Vercel publishes it.
-    The panel shows when the change is live.
+  HOW IT WORKS - DIRECT PUBLISHING (recommended, no GitHub commits)
+    Saving in the panel stores your settings in the Vercel environment variable AZ_CONTENT_JSON and starts a rebuild with a Vercel Deploy Hook.
+    Vercel runs build.py (vercel.json buildCommand), which reads AZ_CONTENT_JSON, and publishes. About 1 minute. The panel shows when it is live.
+    Nothing is pushed to the repository. Earlier versions are kept in AZ_CONTENT_HISTORY (last 12) for the History tab.
 
-  ONE-TIME SETUP (Vercel > Project > Settings > Environment Variables)
+    ONE-TIME SETUP for direct publishing (Vercel > Project > Settings > Environment Variables):
+      AZ_VERCEL_TOKEN  Vercel > Account Settings > Tokens > Create (scope: your account/team). Lets the panel save settings.
+      AZ_DEPLOY_HOOK   Vercel > Project > Settings > Git > Deploy Hooks > create one for your production branch. Paste the URL.
+      AZ_TEAM_ID       only if the project belongs to a Vercel team (Team Settings > General > Team ID).
+      AZ_PROJECT_ID    optional: Vercel provides VERCEL_PROJECT_ID itself (Settings > General > Project ID if it is missing).
+      Also set the project Build Command to:  python3 build.py   (vercel.json already contains it).
+
+  ALTERNATIVE (GitHub mode, used only if the three direct-publishing settings above are missing)
+    Saving commits content.json to your GitHub repo. The GitHub Action "Rebuild site" (.github/workflows/rebuild.yml) then runs build.py and Vercel publishes it.
+
+  GitHub mode setup (Vercel > Project > Settings > Environment Variables)
     GITHUB_TOKEN   required to save. GitHub > Settings > Developer settings > Fine-grained tokens > Generate:
                    Repository access = only your site repo, Permissions > Contents = Read and write. Paste the token here.
     ADMIN_SECRET   recommended: any long random text (signs the login cookie).
@@ -35,10 +45,10 @@ const GH_API = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(
 
 const DEFAULTS = {
   updated: '2026-11-14',
-  intro_price: 60,
+  /* two price lists: manual and automatic (same in every area). intro = the First 2 lessons offer */
   prices: {
-    gl: { standard: 40, block5: 190, block10: 370, pass_plus: 250, motorway_refresher: 85, eco: 90 },
-    st: { standard: 45, block5: 215, block10: 430, pass_plus: 250, motorway_refresher: 90, eco: 90 }
+    man:  { intro: 60, standard: 40, block5: 190, block10: 370, pass_plus: 250, motorway_refresher: 85, eco: 90 },
+    auto: { intro: 80, standard: 45, block5: 215, block10: 395, pass_plus: 250, motorway_refresher: 90, eco: 90 }
   },
   contact: { phone: '+44 7380 323268', email: 'info@azdriving.co.uk' },
   fees: { provisional: 34, theory: 23, practical_weekday: 62, practical_evening: 75 },
@@ -97,7 +107,7 @@ const totpCommit = st => { if (st > 0) lastTotpStep = Math.max(lastTotpStep, st)
 const allowedIp = req => { const l = String(process.env.ADMIN_ALLOW_IPS || '').split(',').map(s => s.trim()).filter(Boolean); return !l.length || l.includes(clientIp(req)); };
 
 /* signed session cookie: base64url(payload).hmac - HttpOnly, SameSite=Strict, expires after SESSION_HOURS */
-const sessionKey = () => sha256('az-admin-v1|' + (process.env.ADMIN_SECRET || '') + '|' + (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD_HASH || BUILT_IN_HASH) + '|' + (process.env.GITHUB_TOKEN || '') + '|' + (process.env.ADMIN_TOTP_SECRET || ''));
+const sessionKey = () => sha256('az-admin-v1|' + (process.env.ADMIN_SECRET || '') + '|' + (process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD_HASH || BUILT_IN_HASH) + '|' + (process.env.GITHUB_TOKEN || '') + '|' + (process.env.AZ_VERCEL_TOKEN || '') + '|' + (process.env.ADMIN_TOTP_SECRET || ''));
 const sign = p => crypto.createHmac('sha256', sessionKey()).update(p).digest('hex');
 function makeToken() {
   const p = b64u(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600e3, n: crypto.randomBytes(8).toString('hex') }));
@@ -154,9 +164,8 @@ function validate(input) {
     return Math.round(x * 100) / 100;
   };
   const out = { updated: today() };
-  out.intro_price = num(inp.intro_price, 'First 2 lessons price', 1, 5000);
-  const L = { standard: 'Standard lesson', block5: 'Block of 5', block10: 'Block of 10', pass_plus: 'Pass Plus', motorway_refresher: 'Motorway & Refresher', eco: 'Eco Driving' };
-  const A = { gl: 'Gloucester', st: 'Stroud, Tewkesbury & Cheltenham' };
+  const L = { intro: 'First 2 lessons', standard: 'Standard lesson', block5: 'Block of 5', block10: 'Block of 10', pass_plus: 'Pass Plus', motorway_refresher: 'Motorway & Refresher', eco: 'Eco Driving' };
+  const A = { man: 'Manual', auto: 'Automatic' };
   out.prices = {};
   for (const a of Object.keys(A)) {
     out.prices[a] = {};
@@ -183,8 +192,20 @@ function validate(input) {
 }
 
 /* lenient read of a stored file: anything missing or odd falls back to the built-in default, so the form always loads */
+/* older files had two lists called gl (Gloucester) and st (Stroud...): those were really the manual and the automatic prices */
+function migrate(j) {
+  const p = j && j.prices;
+  if (!p || typeof p !== 'object' || (!p.gl && !p.st) || p.man || p.auto) return j;
+  const au = (j.automatic && typeof j.automatic === 'object') ? j.automatic : {};
+  const man = Object.assign({}, p.gl || {}), auto = Object.assign({}, p.st || {});
+  if (j.intro_price != null) man.intro = j.intro_price;
+  if (au.intro_price != null) auto.intro = au.intro_price;
+  const o = Object.assign({}, j); delete o.intro_price; delete o.automatic; o.prices = { man, auto };
+  return o;
+}
 function normaliseStored(raw) {
   let j = {}; try { j = JSON.parse(raw); } catch (e) { j = {}; }
+  j = migrate(j);
   const merged = JSON.parse(JSON.stringify(DEFAULTS));
   const walk = (dst, src) => { for (const k of Object.keys(dst)) {
     if (src && src[k] !== undefined && src[k] !== null) {
@@ -206,7 +227,7 @@ function flat(o, p, acc) {
 }
 function summary(before, after) {
   const a = flat(before), b = flat(after), ch = [];
-  for (const k of Object.keys(b)) if (String(a[k]) !== String(b[k])) ch.push(k.replace(/^prices\./, '').replace('intro_price', 'first2') + ' ' + (a[k] === '' ? '-' : a[k]) + '>' + (b[k] === '' ? '-' : b[k]));
+  for (const k of Object.keys(b)) if (String(a[k]) !== String(b[k])) ch.push(k.replace(/^prices\./, '').replace(/\.intro$/, '.first2') + ' ' + (a[k] === '' ? '-' : a[k]) + '>' + (b[k] === '' ? '-' : b[k]));
   return ch.length ? ch.slice(0, 6).join(', ') + (ch.length > 6 ? ' +' + (ch.length - 6) + ' more' : '') : 'no value changes';
 }
 
@@ -225,7 +246,54 @@ async function gh(cfg, method, url, body) {
   let data = null; try { data = await r.json(); } catch (e) { /* empty body */ }
   return { status: r.status, data };
 }
-const mode = () => (ghConfig() ? 'github' : (process.env.VERCEL ? 'readonly' : 'local'));
+
+/* ---- direct publishing: settings live in a Vercel environment variable, a Deploy Hook rebuilds the site (no GitHub involved) ---- */
+const VERCEL_API = 'https://api.vercel.com';
+const CONTENT_KEY = 'AZ_CONTENT_JSON', HIST_KEY = 'AZ_CONTENT_HISTORY', HIST_MAX = 12;
+const coded = (code, extra) => Object.assign(new Error(code), { code }, extra || {});
+function vcConfig() {
+  const token = process.env.AZ_VERCEL_TOKEN, hook = String(process.env.AZ_DEPLOY_HOOK || '').trim();
+  const project = process.env.AZ_PROJECT_ID || process.env.VERCEL_PROJECT_ID, team = process.env.AZ_TEAM_ID || '';
+  if (!token || !project || !/^https:\/\/api\.vercel\.com\/v1\/integrations\/deploy\//.test(hook)) return null;
+  return { token, hook, project, team };
+}
+async function vc(cfg, method, pq, body) {
+  const url = VERCEL_API + pq + (cfg.team ? (pq.includes('?') ? '&' : '?') + 'teamId=' + encodeURIComponent(cfg.team) : '');
+  const r = await fetch(url, { method, body: body ? JSON.stringify(body) : undefined, headers: { Authorization: 'Bearer ' + cfg.token, 'Content-Type': 'application/json' } });
+  let data = null; try { data = await r.json(); } catch (e) { /* empty body */ }
+  return { status: r.status, data };
+}
+async function vcEnvs(cfg) { // returns { KEY: value } for production
+  const r = await vc(cfg, 'GET', '/v9/projects/' + encodeURIComponent(cfg.project) + '/env?decrypt=true');
+  if (r.status === 401 || r.status === 403) throw coded('vercel_auth');
+  if (r.status !== 200 || !r.data) throw coded('vercel_read');
+  const out = {};
+  for (const e of (Array.isArray(r.data.envs) ? r.data.envs : [])) {
+    if (e && typeof e.value === 'string' && (e.key === CONTENT_KEY || e.key === HIST_KEY) && (!e.target || [].concat(e.target).includes('production'))) out[e.key] = e.value;
+  }
+  return out;
+}
+async function vcSet(cfg, key, value) {
+  const r = await vc(cfg, 'POST', '/v10/projects/' + encodeURIComponent(cfg.project) + '/env?upsert=true', { key, value, type: 'plain', target: ['production'] });
+  if (r.status === 401 || r.status === 403) throw coded('vercel_auth');
+  if (r.status !== 200 && r.status !== 201) throw coded('vercel_write');
+}
+async function vcDeploy(cfg) {
+  let ok = false; try { const r = await fetch(cfg.hook, { method: 'POST' }); ok = r.ok; } catch (e) { ok = false; }
+  if (!ok) throw coded('vercel_hook');
+}
+function parseHist(v) {
+  try { const a = JSON.parse(v); return Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{7,40}$/.test(x.id) && x.c && typeof x.c === 'object') : []; } catch (e) { return []; }
+}
+const stripWarn = c => { const o = JSON.parse(JSON.stringify(c || {})); delete o._warn; return o; };
+
+const mode = () => (vcConfig() ? 'vercel' : ghConfig() ? 'github' : (process.env.VERCEL ? 'readonly' : 'local'));
+
+async function readDeployed(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  try { const r = await fetch('https://' + host + '/' + FILE + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return { text: await r.text(), sha: null }; } catch (e) { /* fall through */ }
+  return { text: '', sha: null };
+}
 
 async function readContent(req, ref) {
   const m = mode();
@@ -240,10 +308,12 @@ async function readContent(req, ref) {
   if (m === 'local') {
     try { return { text: fs.readFileSync(path.join(ROOT, FILE), 'utf8'), sha: null }; } catch (e) { return { text: '', sha: null }; }
   }
-  // read-only: the deployed copy of content.json
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  try { const r = await fetch('https://' + host + '/' + FILE + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return { text: await r.text(), sha: null }; } catch (e) { /* fall through */ }
-  return { text: '', sha: null };
+  if (m === 'vercel') {
+    const t = (await vcEnvs(vcConfig()))[CONTENT_KEY];
+    if (t && t.trim()) return { text: t.trim() + '\n', sha: null };
+  }
+  // read-only (or nothing saved from the panel yet): the deployed copy of content.json
+  return readDeployed(req);
 }
 
 function runBuild() {
@@ -270,6 +340,16 @@ async function writeContent(content, sha, before) {
     if (r.status !== 200 && r.status !== 201) throw Object.assign(new Error('github_' + r.status), { code: 'github_write' });
     return { rev, sha: r.data && r.data.content ? r.data.content.sha : null, text };
   }
+  if (m === 'vercel') {
+    const cfg = vcConfig(), envs = await vcEnvs(cfg);
+    let hist = parseHist(envs[HIST_KEY]);
+    if (!hist.length && before) hist.push({ id: revOf('seed' + JSON.stringify(stripWarn(before))), d: new Date(Date.now() - 1000).toISOString(), m: 'Admin panel: starting version', c: stripWarn(before) });
+    hist.unshift({ id: revOf(text + Date.now()), d: new Date().toISOString(), m: 'Admin panel: ' + summary(before, content), c: content });
+    await vcSet(cfg, CONTENT_KEY, text);
+    try { await vcSet(cfg, HIST_KEY, JSON.stringify(hist.slice(0, HIST_MAX))); } catch (e) { console.error('admin: history not saved:', e && e.message); }
+    await vcDeploy(cfg);
+    return { rev, sha: null, text };
+  }
   if (m === 'local') {
     fs.writeFileSync(path.join(ROOT, FILE), text);
     const b = await runBuild();
@@ -290,7 +370,7 @@ const originOk = req => {
   const o = req.headers.origin; if (!o) return true;
   try { return new URL(o).host === (req.headers['x-forwarded-host'] || req.headers.host); } catch (e) { return false; }
 };
-const gitMsg = c => ({ github_auth: 'GitHub refused the token. Check GITHUB_TOKEN has Contents: Read and write access to this repository.', github_read: 'Could not read content.json from GitHub.', github_write: 'GitHub could not save the change. Please try again.', conflict: 'The prices were changed somewhere else (another device or tab) after you opened this page. Reload to get the latest values, then make your change again.', readonly: 'Saving is not connected yet. Add GITHUB_TOKEN in Vercel (see the setup box).', build_failed: 'The local rebuild failed.' }[c] || 'Something went wrong. Please try again.');
+const gitMsg = c => ({ github_auth: 'GitHub refused the token. Check GITHUB_TOKEN has Contents: Read and write access to this repository.', github_read: 'Could not read content.json from GitHub.', github_write: 'GitHub could not save the change. Please try again.', conflict: 'The prices were changed somewhere else (another device or tab) after you opened this page. Reload to get the latest values, then make your change again.', readonly: 'Saving is not connected yet. Add AZ_VERCEL_TOKEN and AZ_DEPLOY_HOOK in Vercel (see the setup box).', vercel_auth: 'Vercel refused the token. Check AZ_VERCEL_TOKEN is valid and can access this project (add AZ_TEAM_ID if the project is in a team).', vercel_read: 'Could not read the saved settings from Vercel. Check AZ_PROJECT_ID / AZ_TEAM_ID.', vercel_write: 'Vercel could not save the change. Please try again.', vercel_hook: 'Your change was saved, but the website rebuild could not be started. Check AZ_DEPLOY_HOOK, or press Redeploy in Vercel, then try again.', build_failed: 'The local rebuild failed.' }[c] || 'Something went wrong. Please try again.');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -330,6 +410,10 @@ module.exports = async function handler(req, res) {
       const w = await writeContent(v.content, d.sha || cur.sha, before);
       return res.status(200).json({ ok: true, content: v.content, sha: w.sha, rev: w.rev, mode: mode(), built: w.built || null });
     }
+    if (d.action === 'history' && mode() === 'vercel') {
+      const items = parseHist((await vcEnvs(vcConfig()))[HIST_KEY]).map(h => ({ sha: h.id, short: h.id.slice(0, 7), date: h.d, message: String(h.m || '').slice(0, 160) }));
+      return res.status(200).json({ ok: true, items });
+    }
     if (d.action === 'history') {
       const cfg = ghConfig();
       if (!cfg) return res.status(200).json({ ok: true, items: [] });
@@ -339,6 +423,10 @@ module.exports = async function handler(req, res) {
     }
     if (d.action === 'version') {
       if (!/^[0-9a-f]{7,40}$/.test(String(d.sha || ''))) return res.status(400).json({ ok: false, error: 'bad_ref' });
+      if (mode() === 'vercel') {
+        const h = parseHist((await vcEnvs(vcConfig()))[HIST_KEY]).find(x => x.id === d.sha);
+        return h ? res.status(200).json({ ok: true, content: normaliseStored(JSON.stringify(h.c)) }) : res.status(404).json({ ok: false, error: 'bad_ref' });
+      }
       const v = await readContent(req, d.sha);
       return res.status(200).json({ ok: true, content: normaliseStored(v.text) });
     }

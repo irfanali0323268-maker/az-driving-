@@ -1,10 +1,4 @@
-build.py
-blog_data.py
-dev-server.js
 .env.local
-README.txt
-_headers
-_redirects
 __pycache__
 *.zip
 .DS_Store

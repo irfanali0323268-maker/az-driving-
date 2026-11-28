@@ -96,3 +96,33 @@ EXTRA PROTECTION (recommended, 5 minutes)
     (Skip this if your home/mobile IP changes often.)
   CHANGE THE SECRET ADDRESS: rename the az-ctrl-... folder and change ADMIN_DIR in build.py to the same name, run python3 build.py, push.
   LOCKOUTS: 5 wrong tries lock one visitor for 15 min; 25 wrong tries from anyone lock everyone for 10 min.
+
+DIRECT PUBLISHING (update 28 Nov 2026) - change prices from the admin panel with NO GitHub commit
+Press Publish in the panel and the site rebuilds itself on Vercel in about 1 minute. Nothing is pushed to the repository.
+How: the panel saves your settings into the Vercel environment variable AZ_CONTENT_JSON and starts a rebuild with a Deploy Hook.
+vercel.json runs  python3 build.py  on every deploy; build.py uses AZ_CONTENT_JSON when it exists (otherwise content.json).
+ONE-TIME SETUP (Vercel):
+  1. Account Settings > Tokens > Create. Copy the token.
+  2. Project > Settings > Git > Deploy Hooks > create one for your production branch. Copy the URL.
+  3. Project > Settings > Environment Variables, add:
+       AZ_VERCEL_TOKEN = the token          AZ_DEPLOY_HOOK = the hook URL         ADMIN_SECRET = any long random text
+       AZ_TEAM_ID = your team id (only if the project is inside a Vercel team)
+       AZ_PROJECT_ID = project id (only if the panel says it cannot read settings; Vercel normally supplies it)
+  4. Project > Settings > Build & Development: leave Build Command empty (vercel.json supplies it) and keep Python available (default).
+  5. Redeploy once. The panel chip then says "Direct publishing". Earlier versions appear in the History tab (last 12).
+NOTES: once you have published from the panel, AZ_CONTENT_JSON is the source of truth. Editing content.json by hand no longer changes the live
+site; change prices in the panel (or delete the AZ_CONTENT_JSON variable to go back to content.json). GitHub mode still works as a fallback if
+the AZ_ settings above are not set. If a publish says "rebuild could not be started", check the hook URL and press Redeploy in Vercel.
+
+MANUAL vs AUTOMATIC PRICES (update 28 Nov 2026)
+Manual and automatic lessons now have their own prices. content.json holds manual under "intro_price" and "prices", and automatic under "automatic".
+The pricing page has a Manual / Automatic switch, the planner has a "Which car?" choice, and FAQs, schema, llms.txt and blog text quote both
+(only where they differ). In the admin panel (Prices tab) there are four boxes: Manual and Automatic, for Gloucester and for Stroud / Tewkesbury / Cheltenham,
+plus two "First 2 lessons" prices. Current: first 2 lessons manual 60 / automatic 80; Stroud block of 10 manual 395 / automatic 430.
+All other automatic prices currently equal the manual ones until you change them in the panel.
+
+FOLDED CORNER ON PHONES (update 28 Nov 2026)
+Price and course cards have a folded corner. On a computer it grows when you hover. Phones have no hover, so it now peels open by itself when a card
+scrolls into view, again on every tap on a card, and as a short wave when you switch Manual / Automatic or the area. (style.css end of file + app.js "folded corner peel".)
+Pricing cards also got: a clear heading above each set ("Manual lessons - Gloucester"), one-line titles with the Best value badge in the corner,
+a centred last row, and a cleaner full-width selector on phones.

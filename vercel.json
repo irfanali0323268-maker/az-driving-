@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": true,
+  "buildCommand": "python3 build.py && rm -rf build.py blog_data.py dev-server.js README.txt _headers _redirects __pycache__",
   "rewrites": [
     {
       "source": "/api/contact/",

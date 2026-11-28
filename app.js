@@ -53,9 +53,18 @@ function cnt(el){const n=+el.dataset.n;if(RM)return el.textContent=n.toLocaleStr
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!document.documentElement.classList.contains('intro')){const i=[...e.target.parentNode.children].indexOf(e.target);e.target.style.transitionDelay=Math.min(i,6)*70+'ms';setTimeout(()=>e.target.style.transitionDelay='',1200);e.target.classList.add('in');$$('[data-n]',e.target).forEach(cnt);io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
 $$('.rv').forEach(e=>io.observe(e));
 /* pricing tabs (also opens #gl / #st) */
-const tabs=$$('.seg button');
-if(tabs.length){const show=k=>{tabs.forEach(b=>{const on=b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$('.pg').forEach(g=>g.hidden=g.id!==k)};
-tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));const h=location.hash.slice(1);show(['gl','st'].includes(h)?h:'gl')}
+const tabs=$$('.seg button[data-t]');
+if(tabs.length){let A='man';const show=()=>{tabs.forEach(b=>{const on=b.dataset.t===A;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.setAttribute('aria-controls',b.dataset.t)});$$('.pg').forEach(g=>g.hidden=g.id!==A)};
+const wave=()=>$$('.pg:not([hidden]) .pe').forEach((c,i)=>setTimeout(()=>c.dispatchEvent(new Event('az:peel')),80+i*100));
+tabs.forEach(b=>b.onclick=()=>{A=b.dataset.t;show();wave()});const h=location.hash.slice(1),hm={gl:'man',st:'auto'};A=['man','auto'].includes(h)?h:(hm[h]||A);show()}
+
+/* folded corner peel: runs as a card scrolls into view on phones, on every tap, and as a wave when the price switch changes */
+const RMo=matchMedia('(prefers-reduced-motion:reduce)').matches,peel=(c,first)=>{if(RMo)return;c.classList.remove('peel','peel-in');void c.offsetWidth;c.classList.add(first?'peel-in':'peel')};
+$$('.pe').forEach(c=>{c.addEventListener('animationend',e=>{if(e.target===c&&/^(fi|pl0?)$/.test(e.animationName)){c.classList.add('ok');c.classList.remove('peel','peel-in')}});c.addEventListener('az:peel',()=>peel(c))});
+if(matchMedia('(hover:none),(max-width:900px)').matches){
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const i=[...e.target.parentNode.children].indexOf(e.target);setTimeout(()=>peel(e.target,true),450+(i%4)*130)}}),{threshold:.5});$$('.pe').forEach(c=>io.observe(c))}
+  $$('.pe').forEach(c=>c.addEventListener('click',e=>{if(!e.target.closest('a,button'))peel(c)}));
+}
 /* quiz */
 const QZ=[['What should you do when a pedestrian is waiting at a crossing?',['Slow down and be ready to stop','Sound your horn','Speed up'],0,'Be ready to stop and give them time to cross safely.'],
 ['A red circular sign usually means…',['Information','A prohibition or order','Parking'],1,'Circular signs with a red border generally prohibit something.'],
@@ -69,7 +78,7 @@ $$('.q.rv',qz).forEach(e=>io.observe(e));
 $$('.q .btn',qz).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=+b.dataset.j===QZ[i][2],bx=b.parentNode;$$('.btn',bx).forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
 $('.ex',bx).textContent=ok?'Correct! '+QZ[i][3]:'Not quite. Try again.';if(ok)done[i]=1;const n=Object.keys(done).length;qs.textContent=n+' of '+QZ.length+' answered correctly'+(n===QZ.length?'. Well done!':'.')})}
 /* contact form */
-const f=$('#f');if(f){const c=new URLSearchParams(location.search).get('course');if(c){const o=$$('#c option').find(x=>x.textContent.toLowerCase()===c.toLowerCase());if(o)o.selected=true}
+const f=$('#f');if(f){const qp=new URLSearchParams(location.search),car=qp.get('car'),gm=$('#g');if(car&&gm&&!gm.value)gm.value='I am interested in '+(car==='automatic'?'automatic':'manual')+' lessons.';const c=qp.get('course');if(c){const o=$$('#c option').find(x=>x.textContent.toLowerCase()===c.toLowerCase());if(o)o.selected=true}
 f.onsubmit=async e=>{e.preventDefault();let bad=0;const S=(id,m)=>{const el=$('#'+id);el.nextElementSibling.textContent=m||'';el.setAttribute('aria-invalid',!!m);if(m)bad++},v=id=>$('#'+id).value.trim();
 S('n',v('n').length<2?'Please enter your name.':'');S('p',!/^[+\d][\d\s()-]{7,}$/.test(v('p'))?'Enter a valid phone number.':'');S('e',!/^\S+@\S+\.\S+$/.test(v('e'))?'Enter a valid email.':'');S('e2',v('e2')!==v('e')?'Emails do not match.':'');
 const st=$('#st'),btn=$('button[type=submit]',f);st.className='fine';if(bad)return st.textContent='Please fix the highlighted fields.';
@@ -280,9 +289,9 @@ if(pl){
    +(alt.length?'<p style="margin:18px 0 0"><span class="k">Also worth a look</span></p><div class="pl-alt">'+alt.map(a=>'<a href="'+link(a)+'"><b>'+esc(a)+'</b><span>'+esc(cn(a)[1])+'</span></a>').join('')+'</div>':'');
  }
  qa('input[type=radio]',pl).forEach(i=>i.addEventListener('change',course));course();
- const hr=q('#pl-h2'),ar=q('#pl-area'),it=q('#pl-in'),hv=q('#pl-hv'),re=q('#pl-re');
+ const hr=q('#pl-h2'),ar=q('#pl-area'),ipl=q('#pl-ip'),it=q('#pl-in'),hv=q('#pl-hv'),re=q('#pl-re');
  function est(){
-  const d=P[ar.value];if(!d)return;const h=+hr.value;hv.textContent=h;hr.style.setProperty('--p',((h-10)/70*100)+'%');hr.setAttribute('aria-valuetext',h+' hours');
+  const d=P[ar.value];if(!d)return;const car=ar.value==='auto'?'an automatic':'a manual',h=+hr.value;if(ipl)ipl.textContent='£'+d.intro;hv.textContent=h;hr.style.setProperty('--p',((h-10)/70*100)+'%');hr.setAttribute('aria-valuetext',h+' hours');
   let left=h,tot=0,parts=[];
   const ip=d.intro||0;if(it.checked&&left>=2&&ip){tot+=ip;left-=2;parts.push('First 2 lessons (2h) · £'+ip)}
   const best=[0],pick=[];
@@ -293,11 +302,11 @@ if(pl){
   if(cnt[5])parts.push(cnt[5]+' × Block of 5 · £'+(cnt[5]*d.b5).toLocaleString('en-GB'));
   if(cnt[1])parts.push(cnt[1]+' × Standard lesson · £'+(cnt[1]*d.std).toLocaleString('en-GB'));
   const save=Math.max(0,d.std*h-tot),avg=(tot/h).toFixed(2).replace(/\.00$/,'');
-  const msg='Hi AZ Driving School, I used your lesson planner: about '+h+' hours in '+d.name+', estimated £'+tot+'. Could you confirm availability and pricing?';
-  re.innerHTML='<div class="est"><div class="tot">£'+tot.toLocaleString('en-GB')+'</div><div><p style="margin:0 0 10px"><b>About £'+avg+' per hour</b> across '+h+' hours in '+esc(d.name)+(save?'. That is roughly <b>£'+save+' less</b> than paying the standard rate for every hour.':'.')+'</p><ul>'+parts.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></div></div>'
+  const msg='Hi AZ Driving School, I used your lesson planner: about '+h+' hours in '+car+' car, estimated £'+tot+'. Could you confirm availability and pricing?';
+  re.innerHTML='<div class="est"><div class="tot">£'+tot.toLocaleString('en-GB')+'</div><div><p style="margin:0 0 10px"><b>About £'+avg+' per hour</b> across '+h+' hours in '+car+' car'+(save?'. That is roughly <b>£'+save+' less</b> than paying the standard rate for every hour.':'.')+'</p><ul>'+parts.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul></div></div>'
    +'<div class="row"><a class="btn p gold" href="https://wa.me/'+AZ.wa+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Ask about this plan on WhatsApp</a><a class="btn" href="/contact/">Send an enquiry</a></div>';
  }
- [hr,ar,it].forEach(e=>e.addEventListener('input',est));
+ [hr,ar,it].forEach(e=>e&&e.addEventListener('input',est));
  qa('.pl-pre button',pl).forEach(b=>b.onclick=()=>{hr.value=b.dataset.h;qa('.pl-pre button',pl).forEach(x=>x.classList.toggle('on',x===b));est()});
  hr.addEventListener('input',()=>qa('.pl-pre button',pl).forEach(x=>x.classList.toggle('on',x.dataset.h===hr.value)));
  est();

@@ -260,24 +260,14 @@ details.adj[open] summary:after{content:"\2212"}
 
     <!-- PRICES -->
     <section class="panel" id="p-prices" role="tabpanel" aria-labelledby="t-prices">
-      <p class="lede">These prices appear on the pricing page, the home page planner, the FAQs, blog guides and in Google results.</p>
-      <div class="intro">
-        <div>
-          <h3>First 2 lessons</h3>
-          <p>One price for both areas. It is quoted across the whole site as the starting offer.</p>
-        </div>
-        <div>
-          <div class="money"><span>£</span><input id="f-intro_price" inputmode="decimal" autocomplete="off" data-path="intro_price" aria-describedby="h-intro_price" aria-label="First 2 lessons price"></div>
-          <p class="hint" id="h-intro_price"></p>
-        </div>
-      </div>
+      <p class="lede">Manual and automatic lessons have their own prices. They are the same in every area (Gloucester, Stroud, Tewkesbury and Cheltenham) and appear on the pricing page, the home page planner, the FAQs, blog guides and in Google results.</p>
 
       <details class="adj" id="adj">
         <summary>Change several prices at once</summary>
         <div class="grid">
           <div><label for="adj-by">Change by</label><input id="adj-by" inputmode="decimal" placeholder="e.g. 5 or -3" autocomplete="off"></div>
           <div><label for="adj-unit">In</label><select id="adj-unit"><option value="pct">Percent (%)</option><option value="gbp">Pounds (£)</option></select></div>
-          <div><label for="adj-scope">Applies to</label><select id="adj-scope"><option value="all">Both areas</option><option value="gl">Gloucester only</option><option value="st">Stroud, Tewkesbury &amp; Cheltenham only</option></select></div>
+          <div><label for="adj-scope">Applies to</label><select id="adj-scope"><option value="all">Manual &amp; automatic</option><option value="man">Manual only</option><option value="auto">Automatic only</option></select></div>
           <div><label for="adj-round">Round to</label><select id="adj-round"><option value="1">Nearest £1</option><option value="5">Nearest £5</option><option value="0">Don’t round</option></select></div>
         </div>
         <label class="ck"><input type="checkbox" id="adj-intro"> Include the First 2 lessons price</label>
@@ -349,8 +339,9 @@ var $$ = function (s, r) { return Array.prototype.slice.call((r || document).que
 var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
 /* ---------- what can be edited ---------- */
-var AREAS = [{ k: 'gl', name: 'Gloucester', sub: 'Standard rate for lessons in Gloucester' }, { k: 'st', name: 'Stroud, Tewkesbury & Cheltenham', sub: 'Standard rate for these three areas' }];
+var TYPES = [{ k: 'man', name: 'Manual', sub: 'Manual lessons, same price in every area' }, { k: 'auto', name: 'Automatic', sub: 'Automatic lessons, same price in every area' }];
 var ROWS = [
+  { k: 'intro', label: 'First 2 lessons', sub: '2 hours · the starting offer', hrs: 2, intro: true },
   { k: 'standard', label: 'Standard lesson', sub: '1 hour', hrs: 1 },
   { k: 'block5', label: 'Block of 5 lessons', sub: '5 hours', hrs: 5, n: 5 },
   { k: 'block10', label: 'Block of 10 lessons', sub: '10 hours', hrs: 10, n: 10 },
@@ -359,11 +350,11 @@ var ROWS = [
   { k: 'eco', label: 'Eco Driving', sub: '2 hours', hrs: 2 }
 ];
 var FEES = [{ k: 'provisional', label: 'Provisional licence', sub: 'Online application' }, { k: 'theory', label: 'Theory test', sub: 'Car theory test' }, { k: 'practical_weekday', label: 'Practical test, weekday', sub: 'Monday to Friday' }, { k: 'practical_evening', label: 'Practical test, evening or weekend', sub: 'Evenings, weekends and bank holidays' }];
-var NUM = ['intro_price'], TXT = ['contact.phone', 'contact.email', 'banner.text', 'banner.link_text', 'banner.link_url'], LABEL = { intro_price: 'First 2 lessons (both areas)', 'contact.phone': 'Phone & WhatsApp', 'contact.email': 'Email', 'banner.enabled': 'Banner', 'banner.text': 'Banner message', 'banner.link_text': 'Banner button text', 'banner.link_url': 'Banner button link' };
-var TABOF = function (p) { return p === 'intro_price' || p.indexOf('prices.') === 0 ? 'prices' : p.indexOf('banner.') === 0 ? 'banner' : p.indexOf('contact.') === 0 ? 'contact' : 'fees'; };
-AREAS.forEach(function (a) { ROWS.forEach(function (r) { var p = 'prices.' + a.k + '.' + r.k; NUM.push(p); LABEL[p] = (a.k === 'gl' ? 'Gloucester' : 'Stroud, Tewkesbury & Cheltenham') + ': ' + r.label; LABEL[a.k + '.' + r.k] = LABEL[p]; }); });
+var NUM = [], TXT = ['contact.phone', 'contact.email', 'banner.text', 'banner.link_text', 'banner.link_url'], LABEL = { 'contact.phone': 'Phone & WhatsApp', 'contact.email': 'Email', 'banner.enabled': 'Banner', 'banner.text': 'Banner message', 'banner.link_text': 'Banner button text', 'banner.link_url': 'Banner button link' };
+var TABOF = function (p) { return p.indexOf('prices.') === 0 ? 'prices' : p.indexOf('banner.') === 0 ? 'banner' : p.indexOf('contact.') === 0 ? 'contact' : 'fees'; };
+TYPES.forEach(function (a) { ROWS.forEach(function (r) { var p = 'prices.' + a.k + '.' + r.k; NUM.push(p); var l = a.name + ' · ' + r.label; LABEL[p] = l; LABEL[a.k + '.' + r.k] = l; LABEL[(a.k === 'man' ? 'gl.' : 'st.') + r.k] = l; }); });
 FEES.forEach(function (f) { var p = 'fees.' + f.k; NUM.push(p); LABEL[p] = f.label + ' fee'; });
-LABEL.first2 = LABEL.intro_price;
+LABEL.first2 = LABEL['man.intro']; LABEL['man.first2'] = LABEL['man.intro']; LABEL['auto.first2'] = LABEL['auto.intro'];
 var ALL = NUM.concat(TXT, ['banner.enabled']);
 
 /* ---------- state ---------- */
@@ -388,8 +379,8 @@ function normPhone(raw) {
   return { shown: typed ? spaced : (t.indexOf('+44') === 0 && t.length === 13 ? '+44 ' + t.slice(3, 7) + ' ' + t.slice(7) : t), digits: t };
 }
 function flat(c) {
-  var f = { intro_price: String(c.intro_price) };
-  AREAS.forEach(function (a) { ROWS.forEach(function (r) { f['prices.' + a.k + '.' + r.k] = String(c.prices[a.k][r.k]); }); });
+  var f = {};
+  TYPES.forEach(function (a) { ROWS.forEach(function (r) { f['prices.' + a.k + '.' + r.k] = String(c.prices[a.k][r.k]); }); });
   FEES.forEach(function (x) { f['fees.' + x.k] = String(c.fees[x.k]); });
   f['contact.phone'] = c.contact.phone; f['contact.email'] = c.contact.email;
   f['banner.enabled'] = c.banner.enabled ? 'true' : 'false'; f['banner.text'] = c.banner.text; f['banner.link_text'] = c.banner.link_text; f['banner.link_url'] = c.banner.link_url;
@@ -397,9 +388,9 @@ function flat(c) {
 }
 function payload() {
   var F = S.F, n = function (p) { var x = parseNum(F[p]); return isNaN(x) ? F[p] : x; };
-  var c = { intro_price: n('intro_price'), prices: {}, fees: {}, contact: { phone: F['contact.phone'], email: F['contact.email'] },
+  var c = { prices: {}, fees: {}, contact: { phone: F['contact.phone'], email: F['contact.email'] },
     banner: { enabled: F['banner.enabled'] === 'true', text: F['banner.text'], link_text: F['banner.link_text'], link_url: F['banner.link_url'] } };
-  AREAS.forEach(function (a) { c.prices[a.k] = {}; ROWS.forEach(function (r) { c.prices[a.k][r.k] = n('prices.' + a.k + '.' + r.k); }); });
+  TYPES.forEach(function (a) { c.prices[a.k] = {}; ROWS.forEach(function (r) { c.prices[a.k][r.k] = n('prices.' + a.k + '.' + r.k); }); });
   FEES.forEach(function (x) { c.fees[x.k] = n('fees.' + x.k); });
   return c;
 }
@@ -439,9 +430,9 @@ function moneyRow(id, label, sub, path) {
     '<p class="hint" id="h-' + path + '"></p></div>';
 }
 function build() {
-  $('#board').innerHTML = AREAS.map(function (a) {
-    return '<div class="sheet"><header><h3>' + esc(a.name) + '</h3><p>' + esc(a.sub) + '</p></header><div class="rows">' +
-      ROWS.map(function (r) { return moneyRow('f-prices.' + a.k + '.' + r.k, r.label, r.sub, 'prices.' + a.k + '.' + r.k); }).join('') + '</div></div>';
+  $('#board').innerHTML = TYPES.map(function (a) {
+    return '<div class="sheet"><header><h3>' + esc(a.name + ' lessons') + '</h3><p>' + esc(a.sub) + '</p></header><div class="rows">' +
+      ROWS.map(function (r) { var path = 'prices.' + a.k + '.' + r.k; return moneyRow('f-' + path, r.label, r.sub, path); }).join('') + '</div></div>';
   }).join('');
   $('#feerows').innerHTML = FEES.map(function (f) { return moneyRow('f-fees.' + f.k, f.label, f.sub, 'fees.' + f.k); }).join('');
   $$('[data-path]').forEach(function (el) {
@@ -469,9 +460,7 @@ function refresh() {
   var std = function (a) { return parseNum(S.F['prices.' + a + '.standard']); };
   var was = function (p) { return changed(p) && NUM.indexOf(p) > -1 ? '<span class="was">was ' + money(parseNum(S.orig[p])) + '</span>' : ''; };
   var join = function (a, b) { return [a, b].filter(Boolean).join(' · '); };
-  var intro = parseNum(S.F.intro_price), ierr = problem('intro_price');
-  setHint('intro_price', ierr ? esc(ierr) : join(was('intro_price'), '≈ ' + money(intro / 2) + ' per lesson'), ierr ? 'e' : '');
-  AREAS.forEach(function (a) {
+  TYPES.forEach(function (a) {
     ROWS.forEach(function (r) {
       var p = 'prices.' + a.k + '.' + r.k, err = problem(p), v = parseNum(S.F[p]), parts = [was(p)], cls = '';
       if (err) { setHint(p, esc(err), 'e'); return; }
@@ -538,7 +527,7 @@ function watch(rev, since) {
     liveRev().then(function (live) {
       if (live === rev) { stopPoll(); status('live', 'Live now', '<p>Your changes are on the website. <a href="/pricing/" target="_blank" rel="noopener">Open the pricing page</a></p>'); return; }
       var secs = Math.round((Date.now() - start) / 1000), m = Math.floor(secs / 60), s = ('0' + (secs % 60)).slice(-2);
-      if (secs > 480) { stopPoll(); status('err', 'Still publishing', '<p>Saved, but the site has not updated after 8 minutes. Check the Actions tab on GitHub and the Deployments tab on Vercel, or <a href="#" id="chk">check again</a>.</p>'); var c = $('#chk'); if (c) c.onclick = function (e) { e.preventDefault(); watch(rev, Date.now()); }; return; }
+      if (secs > 480) { stopPoll(); status('err', 'Still publishing', '<p>Saved, but the site has not updated after 8 minutes. Check the Deployments tab on Vercel (and Actions on GitHub if you use it), or <a href="#" id="chk">check again</a>.</p>'); var c = $('#chk'); if (c) c.onclick = function (e) { e.preventDefault(); watch(rev, Date.now()); }; return; }
       status('busy', 'Saved. Publishing to the website…', '<p>This usually takes 1 to 2 minutes (' + m + ':' + s + '). You can keep editing or close this page.</p>');
     });
   };
@@ -548,16 +537,18 @@ function watch(rev, since) {
 /* ---------- load ---------- */
 function setMode() {
   var chip = $('#modechip'), i = $('i', chip), t = $('span', chip);
-  if (S.mode === 'github') { t.textContent = 'Connected to GitHub'; chip.title = S.repo || ''; i.parentNode.classList.remove('w'); }
+  if (S.mode === 'vercel') { t.textContent = 'Direct publishing'; chip.title = 'Saves straight to Vercel and rebuilds the site. No GitHub needed.'; chip.classList.remove('w'); }
+  else if (S.mode === 'github') { t.textContent = 'Connected to GitHub'; chip.title = S.repo || ''; i.parentNode.classList.remove('w'); }
   else if (S.mode === 'local') { t.textContent = 'Local test mode'; chip.classList.add('w'); }
   else { t.textContent = 'Read-only'; chip.classList.add('w'); }
   var su = $('#setup');
   if (S.mode === 'readonly') {
     su.hidden = false;
-    su.innerHTML = '<h2>Connect saving to GitHub (one time, about 5 minutes)</h2><p>You can look around and prepare changes now, but publishing needs one setting in Vercel.</p><ol>' +
-      '<li>On GitHub: Settings &rarr; Developer settings &rarr; Fine-grained tokens &rarr; Generate new token. Choose only your website repository and set <b>Contents</b> to <b>Read and write</b>.</li>' +
-      '<li>On Vercel: your project &rarr; Settings &rarr; Environment Variables. Add <code>GITHUB_TOKEN</code> with that token, and <code>ADMIN_SECRET</code> with any long random text.</li>' +
-      '<li>Redeploy once, then sign in again here.</li></ol><p>Until then, <b>Download changes</b> gives you an updated <code>content.json</code> to upload to the repository by hand.</p>';
+    su.innerHTML = '<h2>Turn on direct publishing (one time, about 5 minutes)</h2><p>You can look around and prepare changes now, but publishing needs two settings in Vercel. No GitHub changes are needed after this.</p><ol>' +
+      '<li>On Vercel: your account &rarr; Settings &rarr; Tokens &rarr; Create. Copy the token.</li>' +
+      '<li>On Vercel: your project &rarr; Settings &rarr; Git &rarr; Deploy Hooks. Create one for your production branch and copy its URL.</li>' +
+      '<li>On Vercel: your project &rarr; Settings &rarr; Environment Variables. Add <code>AZ_VERCEL_TOKEN</code> (the token), <code>AZ_DEPLOY_HOOK</code> (the hook URL) and <code>ADMIN_SECRET</code> (any long random text). If the project is in a Vercel team, also add <code>AZ_TEAM_ID</code>.</li>' +
+      '<li>Redeploy once, then sign in again here. After that, <b>Publish</b> updates the website in about a minute.</li></ol><p>Until then, <b>Download changes</b> gives you an updated <code>content.json</code>.</p>';
   } else su.hidden = true;
 }
 function applyLoaded(j) {
@@ -572,7 +563,7 @@ function enterApp() {
     if (!r.j.ok) { status('err', 'Could not load the settings', '<p>' + esc(r.j.message || 'Please reload the page.') + '</p>'); return; }
     applyLoaded(r.j);
     if (r.j.warn) status('info', 'Some saved values were reset', '<p>' + esc(r.j.warn.join('; ')) + '</p>');
-    if (S.mode === 'github') liveRev().then(function (live) { if (live && S.rev && live !== S.rev) watch(S.rev); });
+    if (S.mode === 'github' || S.mode === 'vercel') liveRev().then(function (live) { if (live && S.rev && live !== S.rev) watch(S.rev); });
   });
 }
 function showLogin(msg) {
@@ -607,8 +598,7 @@ $('#adj-go').addEventListener('click', function () {
   var unit = $('#adj-unit').value, scope = $('#adj-scope').value, step = parseFloat($('#adj-round').value), n = 0;
   var calc = function (v) { var x = unit === 'pct' ? v * (1 + by / 100) : v + by; if (step) x = Math.round(x / step) * step; return Math.max(1, Math.round(x * 100) / 100); };
   var targets = [];
-  AREAS.forEach(function (a) { if (scope === 'all' || scope === a.k) ROWS.forEach(function (r) { targets.push('prices.' + a.k + '.' + r.k); }); });
-  if ($('#adj-intro').checked) targets.push('intro_price');
+  TYPES.forEach(function (a) { if (scope === 'all' || scope === a.k) ROWS.forEach(function (r) { if (!r.intro || $('#adj-intro').checked) targets.push('prices.' + a.k + '.' + r.k); }); });
   targets.forEach(function (p) { var v = parseNum(S.F[p]); if (!isNaN(v)) { S.F[p] = String(calc(v)); n++; } });
   fill(); refresh(); toast(n + ' prices updated in the form. Review them, then publish.');
 });
@@ -681,7 +671,7 @@ function pretty(msg) {
 }
 function loadHistory() {
   var ul = $('#hist');
-  if (S.mode !== 'github') { ul.innerHTML = '<li class="empty">History is available once saving is connected to GitHub. Every publish is stored there.</li>'; return; }
+  if (S.mode !== 'github' && S.mode !== 'vercel') { ul.innerHTML = '<li class="empty">History is available once publishing is connected (see the setup box on the first tab). Every publish is stored.</li>'; return; }
   if (S.histLoaded) return;
   ul.innerHTML = '<li class="empty">Loading…</li>';
   api({ action: 'history' }).then(function (r) {
