@@ -839,3 +839,12 @@ canvas.rp,.gl>canvas.rp{position:absolute;inset:0;width:100%;height:100%;z-index
 .grv-tr .grv-c:hover{transform:none}
 @media(prefers-reduced-motion:reduce){.grv-tr{animation:none}}
 .grv-mq{padding:12px 0 30px}.grv-tr .grv-c{box-shadow:inset 0 1px 0 #fff,0 12px 22px -16px rgba(11,31,77,.4)!important}
+/* learner-car cursor (your car artwork) */
+#lcar{position:fixed;left:0;top:0;width:30px;height:57px;margin:-28px 0 0 -15px;z-index:10000;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform;filter:drop-shadow(0 7px 6px rgba(11,31,77,.38))}
+#lcar.on{opacity:1}#lcar img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#lcar i{position:absolute;border-radius:50%;opacity:0;pointer-events:none}
+#lcar .bl{bottom:2%;width:34%;height:9%;background:radial-gradient(closest-side,rgba(255,60,50,.95),rgba(255,40,40,0));filter:blur(1.5px);transform:scale(1.9)}
+#lcar .bl.l{left:9%}#lcar .bl.r{right:3%}
+#lcar .lh{top:9%;width:30%;height:10%;background:radial-gradient(closest-side,rgba(255,244,200,.95),rgba(255,236,170,0));transform:scale(2.2)}
+#lcar .lh.l{left:20%}#lcar .lh.r{right:20%}
+html.lcar,html.lcar *{cursor:none!important}

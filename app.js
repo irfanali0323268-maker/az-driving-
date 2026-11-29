@@ -120,6 +120,7 @@ const lv=$('#lv');if(lv){if(RM){lv.pause();lv.removeAttribute('autoplay')}else k
 if(RM||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
 const OPT={color:'#F2B705',thickness:1.2,glow:5,trail:4,intensity:22},
 CRACKLE=20,FADE=15,MAXSPREAD=40,SEG=5,MAXSUB=64,MINSTEP=8,SMOOTH=.7,GT=2,BCH=.02,BMIN=15,
+CAR_CURSOR=true,
 GLYPH=[[0,0],[0,18],[5,14],[9,23],[12,21],[8,12],[15,12],[0,0]];
 const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
 cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;opacity:0;display:block';
@@ -183,8 +184,8 @@ drawBolt(trail[i],trail[i+1],bolts[i]||bolts[0],OPT.thickness*f,spread,OPT.glow*
 if(!inside){ctx.globalAlpha=1;ctx.shadowBlur=0;if(trail.length<=1){trail=[];cv.style.opacity='0';return false}return true}
 ctx.globalAlpha=1;
 /* solid dark body so the arrow stays visible on gold, white and glass buttons */
-ctx.shadowBlur=0;ctx.beginPath();GLYPH.forEach((g,i)=>i?ctx.lineTo(hd.x+g[0],hd.y+g[1]):ctx.moveTo(hd.x+g[0],hd.y+g[1]));ctx.closePath();ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();ctx.fillStyle='#0b1f4d';ctx.fill();
-for(let i=0;i<GLYPH.length-1;i++){drawBolt({x:hd.x+GLYPH[i][0],y:hd.y+GLYPH[i][1]},{x:hd.x+GLYPH[i+1][0],y:hd.y+GLYPH[i+1][1]},gb[i]||gb[0],1.4,spread*.05,OPT.glow,0)}
+if(!CAR_CURSOR){ctx.shadowBlur=0;ctx.beginPath();GLYPH.forEach((g,i)=>i?ctx.lineTo(hd.x+g[0],hd.y+g[1]):ctx.moveTo(hd.x+g[0],hd.y+g[1]));ctx.closePath();ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();ctx.fillStyle='#0b1f4d';ctx.fill();
+for(let i=0;i<GLYPH.length-1;i++){drawBolt({x:hd.x+GLYPH[i][0],y:hd.y+GLYPH[i][1]},{x:hd.x+GLYPH[i+1][0],y:hd.y+GLYPH[i+1][1]},gb[i]||gb[0],1.4,spread*.05,OPT.glow,0)}}
 ctx.globalAlpha=1;ctx.shadowBlur=0;return true}
 })();
 
@@ -511,3 +512,47 @@ Promise.all([get('/api/reviews'),get('/assets/reviews.json')]).then(([d,own])=>{
  else list.classList.add('grv-still');
  if(d&&d.url&&/^https:\/\//.test(d.url))document.getElementById('grv-link').href=d.url;
  sec.hidden=false})})();
+
+/* ===== Learner-car cursor: top-down car follows the pointer exactly, turns smoothly toward its direction of travel, steers its front wheels, rolls its wheels, brake-lights when slowing, headlights + zoom on clickable things, springy squash on press ===== */
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+const NS='http://www.w3.org/2000/svg',root=document.documentElement;
+const el=document.createElement('div');el.id='lcar';el.setAttribute('aria-hidden','true');
+el.innerHTML='<img src="/assets/car-cursor.webp" alt="" width="122" height="232" decoding="async" draggable="false">'
++'<i class="lh l"></i><i class="lh r"></i><i class="bl l"></i><i class="bl r"></i>';
+document.body.appendChild(el);
+const lhs=[...el.querySelectorAll('.lh')],bls=[...el.querySelectorAll('.bl')];
+new Image().src='/assets/car-cursor.webp';
+let tx=-99,ty=-99,x=-99,y=-99,px=-99,py=-99,ang=-Math.PI/4,steer=0,sc=1,sv=0,tsc=1,vis=false,hover=false,press=false,brake=0,lh=0,spd=0,run=0,last=0,have=false;
+const CL='a,button,summary,select,label,[role=button],input[type=submit],input[type=range],.cc,.gl[href]';
+const set=(c,on)=>root.classList.toggle(c,on);
+const norm=a=>{a%=Math.PI*2;if(a>Math.PI)a-=Math.PI*2;if(a<-Math.PI)a+=Math.PI*2;return a};
+addEventListener('pointermove',e=>{
+ const t=e.target,field=t&&t.closest&&t.closest('input:not([type=submit]):not([type=range]),textarea');
+ if(field){vis=false;el.classList.remove('on');set('lcar',false);return}
+ tx=e.clientX;ty=e.clientY;if(!have){x=px=tx;y=py=ty;have=true}
+ hover=!!(t&&t.closest&&t.closest(CL));
+ if(!vis){vis=true;el.classList.add('on');set('lcar',true)}
+ wake()},{passive:true});
+addEventListener('pointerdown',()=>{press=true;wake()},{passive:true});
+addEventListener('pointerup',()=>{press=false;sv+=1.6;wake()},{passive:true});     /* spring overshoot on release = little hop */
+root.addEventListener('pointerleave',()=>{vis=false;el.classList.remove('on');set('lcar',false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){vis=false;el.classList.remove('on');set('lcar',false)}});
+function wake(){if(!run){run=1;last=performance.now();requestAnimationFrame(frame)}}
+function frame(now){
+ const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
+ x=tx;y=ty;                                            /* exact position: zero cursor lag */
+ const dx=x-px,dy=y-py,dist=Math.hypot(dx,dy),v=dist/dt;px=x;py=y;
+ if(dist>.6&&v>35){const want=Math.atan2(dy,dx)+Math.PI/2;             /* car's nose points up at angle 0 */
+  const d=norm(want-ang),k=1-Math.exp(-dt*(v>300?16:11));ang=norm(ang+d*k);
+  steer+=((Math.max(-26,Math.min(26,d*55)))-steer)*(1-Math.exp(-dt*18))}
+ else steer+=(0-steer)*(1-Math.exp(-dt*10));
+ const braking=spd>160&&v<spd*.82;spd+=(v-spd)*(1-Math.exp(-dt*9));
+ brake+=((braking||press?1:0)-brake)*(1-Math.exp(-dt*(braking||press?30:8)));
+ tsc=press?.86:hover?1.28:1;sv+=((tsc-sc)*260-sv*21)*dt;sc+=sv*dt;      /* spring */
+ const b=brake;bls.forEach(t=>t.style.opacity=b.toFixed(2));
+ {const h=hover?1:0;lh+=(h-lh)*(1-Math.exp(-dt*14));lhs.forEach(t=>t.style.opacity=lh.toFixed(2))}
+ el.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+ang.toFixed(4)+'rad) scale('+sc.toFixed(3)+')';
+ const idle=dist<.05&&Math.abs(steer)<.2&&b<.02&&Math.abs(sv)<.01&&Math.abs(tsc-sc)<.002;
+ if(idle||document.hidden){run=0}else requestAnimationFrame(frame)}
+})();
