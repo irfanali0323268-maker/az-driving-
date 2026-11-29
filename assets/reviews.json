@@ -1,0 +1,48 @@
+{
+  "rating": 5.0,
+  "count": 80,
+  "reviews": [
+    {
+      "name": "Awais Ahmad",
+      "rating": 5,
+      "text": "Today I passed my driving test. Highly recommended A to Z Driving School. Especially instructor who helped me a lot to improve my driving skills in Guildford. Thank you A to Z driving school.",
+      "when": "Guildford"
+    },
+    {
+      "name": "Zach Haze",
+      "rating": 5,
+      "text": "I just passed my driving test with A to Z! He was a great instructor — patient, clear, and very supportive. I felt confident and well-prepared for my test. Highly recommend!",
+      "when": "Guildford"
+    },
+    {
+      "name": "Nico Hartwright",
+      "rating": 5,
+      "text": "Brilliant instructor Ahamed. He was able to help me pass quickly, would definitely recommend for a quick and easy chance to pass your driving test with A to Z driving. Ahmed is very professional with helping pass and I really enjoyed the experience",
+      "when": "Guildford"
+    },
+    {
+      "name": "Ratnesh Shah",
+      "rating": 5,
+      "text": "Amazing highly experienced driving instructor Hasan, he taught me everything in detail and took time with everything. Highly recommend taking lessons with Hasan! Thank you all for helping me pass!",
+      "when": "Guildford"
+    },
+    {
+      "name": "Alex Styche-Patel",
+      "rating": 5,
+      "text": "The best instructor in the UK. Helped me so much. Absolutely brilliant customer service. Good teaching style. Nice car and an all round brilliant man. A-Z driving school is the best type of driving school in the UK! Suzuki Swift #LJ74 PZD",
+      "when": "Guildford"
+    },
+    {
+      "name": "Gheorghe Mihalceanu",
+      "rating": 5,
+      "text": "Great instructor , calm and heplfull. All the time listen to youre instructor. I pass on first time !",
+      "when": "Guildford"
+    },
+    {
+      "name": "Bruno Aeppli",
+      "rating": 5,
+      "text": "Very patient and clear. In the few lessons I’ve had I’ve learnt a lot . Thanks !",
+      "when": "Guildford"
+    }
+  ]
+}

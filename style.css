@@ -817,3 +817,25 @@ main .w.ann{padding-top:0;padding-bottom:0;margin-top:-4px}
 .pl-res{position:relative;overflow:hidden}
 canvas.rp,.gl>canvas.rp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;border-radius:inherit}
 .gl>canvas.rp+h3{margin-top:0}
+/* gallery: keep the arrow buttons as small round buttons on phones (the generic full-width button rule was stretching them) */
+@media(max-width:720px){.row.c .btn.ic,.btn.ic{width:50px;min-width:50px;height:50px;min-height:50px;flex:0 0 50px}}
+.cf.on{contain:layout paint}
+@media(max-width:720px){.row.c:has(>.btn.ic){flex-direction:row;align-items:center;justify-content:center}}
+.cf.on .cc.ac{box-shadow:0 22px 40px -18px rgba(11,31,77,.5),0 0 0 2px rgba(233,185,58,.7)}
+/* live Google reviews */
+.grv-sum{display:flex;justify-content:center;margin:0 0 22px}.grv-s{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.grv-n{font:700 2.4rem/1 var(--serif);color:var(--navy)}.grv-st{color:#e0a800;letter-spacing:2px;font-size:1.1rem}.grv-cnt{color:var(--mut)}
+.grv-list{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grv-c{margin:0;display:flex;flex-direction:column;gap:10px}.grv-c blockquote{margin:0;color:var(--ink,#1b2440);line-height:1.6}
+.grv-h{display:flex;align-items:center;gap:12px}.grv-h b{display:block}.grv-m{font-size:.82rem;color:var(--mut)}
+.grv-a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#1f4fb5,#0b1f4d);color:#fff;font-weight:700}
+.grv-by{text-align:center;margin-top:16px}
+/* moving reviews strip (no backdrop blur on moving cards = no lag) */
+.grv-mq{overflow:hidden;padding:10px 0 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.grv-tr{display:flex;gap:18px;width:max-content;animation:grvm var(--d,40s) linear infinite;will-change:transform}
+.grv-mq:hover .grv-tr,.grv-mq:focus-within .grv-tr,.grv-mq:active .grv-tr{animation-play-state:paused}
+@keyframes grvm{to{transform:translate3d(calc(-50% - 9px),0,0)}}
+.grv-tr .grv-c{width:min(340px,80vw);flex:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(255,255,255,.84))!important;transform:none!important}
+.grv-tr .grv-c:hover{transform:none}
+@media(prefers-reduced-motion:reduce){.grv-tr{animation:none}}
+.grv-mq{padding:12px 0 30px}.grv-tr .grv-c{box-shadow:inset 0 1px 0 #fff,0 12px 22px -16px rgba(11,31,77,.4)!important}

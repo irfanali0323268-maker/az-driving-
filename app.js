@@ -99,12 +99,15 @@ const tx='Hi AZ Driving School, my name is '+v('n')+'. Phone: '+v('p')+'. Email:
 st.innerHTML='Sorry, we could not send your enquiry just now. Your details are saved above, so just tap <a href="'+wa+'" target="_blank" rel="noopener">send via WhatsApp</a> or <a href="'+ml+'">send by email</a> (already filled in), or call <a href="tel:'+AZ.phoneD+'">'+AZ.phone+'</a>.'}}}
 /* 3D gallery */
 const cf=$('#cf');if(cf){const cs=$$('.cc',cf),S=cs.length;let a=0,lk=0;cf.classList.add('on');
-let lcw=0;function lay(force){const cw=Math.min(330,cf.clientWidth*.7);if(!force&&cw===lcw)return;lcw=cw;cf.style.height=cw*1.33+70+'px';cs.forEach((c,i)=>{let r=i-a;if(r>S/2)r-=S;if(r<-S/2)r+=S;const x=Math.abs(r);c.style.width=cw+'px';c.style.height=cw*1.33+'px';c.style.zIndex=9-x;c.style.opacity=x>2?0:1;c.style.pointerEvents=x>2?'none':'auto';c.classList.toggle('ac',!r);c.setAttribute('aria-hidden',x>0?'true':'false');c.style.transform=`translate(-50%,-50%) translateX(${r*cw*.6}px) translateZ(${-x*220}px) rotateY(${-r*14}deg) scale(${1-x*.1})`})}
+let lcw=0;function lay(force){const cw=Math.min(330,cf.clientWidth*.7);if(!force&&cw===lcw)return;lcw=cw;cf.style.height=cw*1.33+120+'px';cs.forEach((c,i)=>{let r=i-a;if(r>S/2)r-=S;if(r<-S/2)r+=S;const x=Math.abs(r);c.style.width=cw+'px';c.style.height=cw*1.33+'px';c.style.zIndex=9-x;c.style.opacity=x>2?0:1;c.style.pointerEvents=x>2?'none':'auto';c.classList.toggle('ac',!r);c.setAttribute('aria-hidden',x>0?'true':'false');c.style.transform=`translate(-50%,-50%) translateX(${r*cw*.6}px) translateZ(${-x*220}px) rotateY(${-r*14}deg) scale(${1-x*.1})`})}
 function go(i){const n=Date.now();if(n-lk<450)return;lk=n;a=((i%S)+S)%S;lay(true)}
 cs.forEach((c,i)=>c.onclick=()=>go(i));$('#cp').onclick=()=>go(a-1);$('#cn').onclick=()=>go(a+1);
 cf.tabIndex=0;cf.onkeydown=e=>{if(e.key==='ArrowRight')go(a+1);if(e.key==='ArrowLeft')go(a-1)};
 let sx=0;cf.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});cf.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(a+(d<0?1:-1))});
 addEventListener('resize',()=>lay());lay(true);
+if('ResizeObserver'in window)new ResizeObserver(()=>lay()).observe(cf);   /* re-centre if fonts/layout change after load */
+cf.addEventListener('scroll',()=>{if(cf.scrollLeft)cf.scrollLeft=0});     /* never let focus scroll the 3D stage sideways */
+addEventListener('load',()=>lay(true));
 /* perf: only autoplay while the carousel is on screen, and have its photos fetched + decoded before they swap in */
 let vis=true;const imgs=$$('img',cf);
 if('IntersectionObserver'in window){
@@ -377,8 +380,8 @@ document.addEventListener('click',e=>{
 /* ---------- line ripple background for every blue box ---------- */
 const HOSTS=[...document.querySelectorAll('.gl.nv,.gl.cta,.pl-res,footer')];
 if(!HOSTS.length)return;
-const COUNT=80,MOVE=7,RES=1,FORCE=7,CURL=3,SEED=.5,MAXP=1500;
-const HALF=(6+RES/10*20)/2,GAP=90-((COUNT-1)/99)*82,LINE='rgba(206,223,255,.34)';
+const COUNT=80,MOVE=7,RES=1,FORCE=7,CURL=3,SEED=.5,MAXP=900;
+const HALF=(6+RES/10*20)/2*1.5,GAP=90-((COUNT-1)/99)*82,LINE='rgba(222,235,255,.55)';
 const PI=Math.PI,TAU=PI*2;
 
 function createNoise2D(seed){
@@ -401,7 +404,7 @@ function createNoise2D(seed){
   return 70*(n0+n1+n2)}
 }
 const noise=createNoise2D(SEED);
-const dpr=()=>Math.min(devicePixelRatio||1,2);
+const dpr=()=>Math.min(devicePixelRatio||1,1.5);
 const P={x:0,y:0,on:false};                     /* last pointer position (viewport) */
 if(FINE&&!RMx){
  addEventListener('pointermove',e=>{P.x=e.clientX;P.y=e.clientY;P.on=true;kick()},{passive:true});
@@ -412,7 +415,7 @@ const inst=[];
 function build(o){
  const w=o.host.clientWidth||1,h=o.host.clientHeight||1,d=dpr();
  o.w=w;o.h=h;o.cv.width=Math.floor(w*d);o.cv.height=Math.floor(h*d);
- const c=o.ctx;c.setTransform(d,0,0,d,0,0);c.strokeStyle=LINE;c.lineWidth=1.5;c.lineCap='round';
+ const c=o.ctx;c.setTransform(d,0,0,d,0,0);c.strokeStyle=LINE;c.lineWidth=1.9;c.lineCap='round';
  let gap=GAP,cols=Math.ceil((w+gap)/gap),rows=Math.ceil((h+gap)/gap);
  while(cols*rows>MAXP){gap*=1.08;cols=Math.ceil((w+gap)/gap);rows=Math.ceil((h+gap)/gap)}
  const n=cols*rows,xs=(w-gap*(cols-1))/2,ys=(h-gap*(rows-1))/2;
@@ -482,3 +485,29 @@ HOSTS.forEach(host=>{
  if(io)io.observe(host);if(ro)ro.observe(host)});
 kick();
 })();
+
+/* ===== Google reviews: live ones from /api/reviews (server keeps the Google key) + any real ones you add in /assets/reviews.json; section stays hidden if there are none ===== */
+(()=>{const sec=document.getElementById('grv');if(!sec||!('fetch'in window))return;
+const get=u=>fetch(u,{headers:{accept:'application/json'}}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([get('/api/reviews'),get('/assets/reviews.json')]).then(([d,own])=>{
+ const live=d&&d.ok&&Array.isArray(d.reviews)?d.reviews:[],seen=new Set(),all=[],man=Array.isArray(own)?{reviews:own}:(own||{});
+ /* reviews.json may be a plain list, or {rating,count,reviews:[...]} (rating/count used only when the live feed is unavailable) */
+ (live.concat(Array.isArray(man.reviews)?man.reviews:[])).forEach(v=>{if(!v||!v.name||!v.text)return;const k=(v.name+'|'+v.text).toLowerCase().slice(0,80);if(seen.has(k))return;seen.add(k);
+  all.push({name:String(v.name),rating:Math.min(5,Math.max(1,Math.round(+v.rating||5))),text:String(v.text).slice(0,420),when:v.when?String(v.when):''})});
+ const rt=d&&d.ok&&d.rating?{rating:d.rating,count:d.count}:(man.rating?{rating:+man.rating,count:+man.count||0}:null);
+ if(!all.length&&!rt)return;
+ const stars=n=>'\u2605'.repeat(n)+'\u2606'.repeat(5-n),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ const sum=document.getElementById('grv-sum'),list=document.getElementById('grv-list');
+ if(rt){const s=el('div','grv-s');s.appendChild(el('b','grv-n',rt.rating.toFixed(1)));const st=el('span','grv-st',stars(Math.round(rt.rating)));st.setAttribute('aria-hidden','true');s.appendChild(st);
+  s.appendChild(el('span','grv-cnt',rt.count?'from '+rt.count+' Google review'+(rt.count===1?'':'s'):'on Google'));s.setAttribute('aria-label','Rated '+rt.rating.toFixed(1)+' out of 5 on Google');sum.appendChild(s)}
+ all.forEach(v=>{const c=el('figure','gl grv-c');const h=el('div','grv-h');const av=el('span','grv-a',v.name.trim().charAt(0).toUpperCase());av.setAttribute('aria-hidden','true');h.appendChild(av);
+  const w=el('div');w.appendChild(el('b',null,v.name));w.appendChild(el('span','grv-m',v.when));h.appendChild(w);c.appendChild(h);
+  const s2=el('div','grv-st',stars(v.rating));s2.setAttribute('role','img');s2.setAttribute('aria-label',v.rating+' out of 5 stars');c.appendChild(s2);
+  c.appendChild(el('blockquote',null,v.text));list.appendChild(c)});
+ if(all.length>=3&&!matchMedia('(prefers-reduced-motion:reduce)').matches){   /* moving strip: cards scroll sideways forever, pause on hover/touch */
+  const mq=el('div','grv-mq'),tr=el('div','grv-tr');[...list.children].forEach(c=>tr.appendChild(c));
+  [...tr.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.inert=true;tr.appendChild(k)});
+  tr.style.setProperty('--d',Math.max(24,all.length*7)+'s');mq.appendChild(tr);list.replaceWith(mq);mq.setAttribute('role','region');mq.setAttribute('aria-label','Google reviews')}
+ else list.classList.add('grv-still');
+ if(d&&d.url&&/^https:\/\//.test(d.url))document.getElementById('grv-link').href=d.url;
+ sec.hidden=false})})();

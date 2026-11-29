@@ -202,7 +202,15 @@ GALLERY_ALT = {
  13: 'Learner in a teal t-shirt holding a document beside a white lesson car', 14: 'Learner in a maroon t-shirt holding a document beside a white hybrid car',
  15: 'Learner holding a document in front of a black lesson car', 16: 'Learner holding a document beside a black car with an L plate',
  17: 'Learner standing beside a black lesson car on a residential street', 18: 'Learner standing beside a black lesson car in a parking bay',
- 19: 'Learner holding a document beside a grey lesson car', 20: 'Learner in a white t-shirt holding a document behind a silver lesson car', 21: 'Learner in a light blue shirt holding a document beside a silver lesson car', 22: 'Learner in sunglasses holding a document beside a silver lesson car with the door open', 23: 'Learner in a grey t-shirt holding a document beside a silver lesson car', 24: 'Learner in a white t-shirt holding a document beside a silver lesson car with an L plate', 25: 'Learner in a red top holding a document beside a silver lesson car with an L plate', 26: 'Learner in a grey hoodie holding a document beside a silver lesson car', 27: 'Learner in a black hoodie holding a document beside a lesson car with an L plate'}
+ 19: 'Learner holding a document beside a grey lesson car', 20: 'Learner in a white t-shirt holding a document behind a silver lesson car', 21: 'Learner in a light blue shirt holding a document beside a silver lesson car', 22: 'Learner in sunglasses holding a document beside a silver lesson car with the door open', 23: 'Learner in a grey t-shirt holding a document beside a silver lesson car', 24: 'Learner in a white t-shirt holding a document beside a silver lesson car with an L plate', 25: 'Learner in a red top holding a document beside a silver lesson car with an L plate', 26: 'Learner in a grey hoodie holding a document beside a silver lesson car', 27: 'Learner in a black hoodie holding a document beside a lesson car with an L plate',
+ 28: 'Learner in a dark top holding a document behind a silver lesson car in a car park',
+ 29: 'Learner in dark clothes holding a document in front of a grey hybrid lesson car with an L plate',
+ 30: 'Learner in a cream knitted jumper celebrating with a certificate beside a silver car, with a Just Passed sticker',
+ 31: 'Learner holding a document in front of a black lesson car on a residential street',
+ 32: 'Learner in a green jacket holding a document behind a black car with an L plate',
+ 33: 'Learner in a green jumper holding a document in front of a black lesson car on a town street',
+ 34: 'Learner in a navy hoodie and blue cap holding a certificate beside a grey car with the boot open'
+}
 GALLERY_DIM = {n: ((640, 853) if n not in (5, 13, 8, 9, 12) else ((640, 640) if n in (5, 13) else (484, 860))) for n in GALLERY_ALT}
 
 PAGES = {  # key: (title, meta description)
@@ -220,10 +228,10 @@ PAGES = {  # key: (title, meta description)
  'contact': ('Book Driving Lessons Gloucester | Contact AZ Driving School', f'Book driving lessons in Gloucester. Call or WhatsApp {PHONE}, email {EMAIL} or send an enquiry. Covering Stroud, Tewkesbury and Cheltenham.'),
 }
 PAGE_IMAGES = {'blog': [p['img'] for p in POSTS], 'videos': [PROMO_POSTER],
- 'index': [f'/assets/gallery/photo-{i}.webp' for i in list(range(1, 9)) + [20, 21, 22, 23]],
+ 'index': [f'/assets/gallery/photo-{i}.webp' for i in list(range(28, 35)) + list(range(1, 9)) + [20, 21, 22, 23]],
  'about-us': [f'/assets/gallery/photo-{i}.webp' for i in (2, 5, 9)],
  'driving-courses': [f'/assets/courses/course-{i}.webp' for i in range(1, 9)],
- 'success-stories': [f'/assets/gallery/photo-{i}.webp' for i in range(1, 28)]}
+ 'success-stories': [f'/assets/gallery/photo-{i}.webp' for i in list(range(28, 35)) + list(range(1, 28))]}
 RELATED = {
  'blog': [('driving-courses', 'Driving lessons in Gloucester'), ('pricing', 'Driving lesson prices'), ('contact', 'Book your first lesson')],
  'videos': [('driving-courses', 'Driving lessons in Gloucester'), ('pricing', 'Driving lesson prices'), ('best-driving-school-gloucester', 'How to choose a driving school'), ('contact', 'Book your first lesson')],
@@ -272,8 +280,14 @@ def info(items, tag='div'):
 def gallery(n, h2='Our learners', sub='Photos of AZ Driving School learners, shared with the school. Click a photo or use the arrows.'):
     figs = ''.join(f'<figure class="cc"><img src="/assets/gallery/photo-{i}.webp" alt="{esc(GALLERY_ALT[i])}" width="{GALLERY_DIM[i][0]}" height="{GALLERY_DIM[i][1]}" loading="lazy" draggable="false"></figure>' for i in (n if isinstance(n, (list, tuple)) else range(1, n + 1)))
     return (f'<section class="w rv" aria-labelledby="gal-h">{sec_head("Gallery", h2.replace("<h2", "<h2"), sub).replace("<h2>", "<h2 id=gal-h>")}'
-            f'<div class="cf" id="cf" data-slides="{n}" role="group" aria-roledescription="carousel" aria-label="AZ Driving School learner photos">{figs}</div>'
+            f'<div class="cf" id="cf" data-slides="{len(n) if isinstance(n, (list, tuple)) else n}" role="group" aria-roledescription="carousel" aria-label="AZ Driving School learner photos">{figs}</div>'
             f'<div class="row c" style="margin-top:18px"><button class="btn ic" id="cp" aria-label="Previous photo">←</button><button class="btn ic" id="cn" aria-label="Next photo">→</button></div></section>')
+
+def reviews_block():
+    # filled in by app.js from /api/reviews (live Google reviews); stays hidden until real reviews arrive
+    return ('<section class="w rv" id="grv" aria-labelledby="grv-h" hidden>' + sec_head("Google reviews", "What our learners <span class=gr>say</span>", "Real Google reviews from our learners in Gloucester and Guildford.").replace("<h2>", "<h2 id=grv-h>")
+            + '<div class="grv-sum" id="grv-sum"></div><div class="grid grv-list" id="grv-list"></div>'
+            + '<div class="row c grv-by"><a class="btn p gold" id="grv-link" href="https://www.google.com/search?kgmid=%2Fg%2F11yjzjtn38&amp;q=AZ+Driving+School+%28Gloucester%29" target="_blank" rel="noopener">See Gloucester reviews on Google</a><a class="btn" id="grv-link2" href="https://www.google.com/search?kgmid=%2Fg%2F11xdg4pb4y&amp;q=A+to+Z+Driving+School+%28Guildford%29" target="_blank" rel="noopener">See Guildford reviews on Google</a></div><p class="fine grv-by">Reviews and ratings are from Google.</p></section>')
 
 def per_hour(name, price, hrs):
     m = re.match(r'^(\d+) Hours?$', hrs)
@@ -382,7 +396,7 @@ def body_index():
 {planner()}
 <section class="w">{sec_head("How it works", "From first call to <span class=gr>confident driver</span>")}<div class="grid steps">{steps}</div></section>
 '''
-    + gallery(list(range(1, 9)) + [20, 21, 22, 23]) +
+    + gallery(list(range(28, 35)) + list(range(1, 9)) + [20, 21, 22, 23]) + reviews_block() +
     f'''<section class="w">{sec_head("Areas we cover", "Driving lessons across <span class=gr>Gloucestershire</span>")}<div class="grid">{areas}</div></section>
 <section class="w">{sec_head("Why AZ Driving School", "Why choose <span class=gr>AZ Driving School?</span>")}<div class="grid">{why}</div><p class="rv" style="margin-top:22px"><a class="more" href="/best-driving-school-gloucester/">How to choose the best driving school in Gloucester <span aria-hidden="true">→</span></a> &nbsp;·&nbsp; <a class="more" href="/success-stories/">See learner success stories <span aria-hidden="true">→</span></a></p></section>
 <section class="w">{sec_head("Quick answers", "Common <span class=gr>questions</span>")}<div class="faq">{faq3}</div><p class="rv" style="margin-top:18px"><a class="more" href="/faqs/">Read all FAQs <span aria-hidden="true">→</span></a></p></section>'''
@@ -514,7 +528,7 @@ def body_theory():
 
 def body_success():
     return (head('Success stories', 'Real Learners. Real Progress. Real Success.', 'Photos of learners we have taught across Gloucester, Stroud, Tewkesbury and Cheltenham.', 'success-stories')
-      + gallery(list(range(1, 28)), 'Learners from across <span class=gr>Gloucestershire</span>', 'Photos of AZ Driving School learners, shared with the school. Click a photo or use the arrows.')
+      + gallery(list(range(28, 35)) + list(range(1, 28)), 'Learners from across <span class=gr>Gloucestershire</span>', 'Photos of AZ Driving School learners, shared with the school. Click a photo or use the arrows.') + reviews_block()
       + '<section class="w rv"><div class="gl"><h3>Genuine reviews only</h3><p>We only ever publish real learner feedback. Reviews will appear here as they are added.</p></div></section>'
       + CTA('Be our next success story.'))
 

@@ -126,3 +126,11 @@ Price and course cards have a folded corner. On a computer it grows when you hov
 scrolls into view, again on every tap on a card, and as a short wave when you switch Manual / Automatic or the area. (style.css end of file + app.js "folded corner peel".)
 Pricing cards also got: a clear heading above each set ("Manual lessons - Gloucester"), one-line titles with the Best value badge in the corner,
 a centred last row, and a cleaner full-width selector on phones.
+
+GOOGLE REVIEWS (live)
+Home and Success Stories show a "What our learners say" section. It stays hidden until it has real reviews.
+1. Live: in Vercel > Settings > Environment Variables add GOOGLE_PLACES_KEY (Google API key, Places API (New)) and GOOGLE_PLACE_ID (starts with ChIJ), then redeploy.
+   Google only returns up to 5 reviews; the page updates itself about once a day.
+2. More real reviews: copy them from your Google Business Profile into assets/reviews.json, like
+   [{"name":"First L.","rating":5,"text":"Exact words of the review","when":"2 months ago"}]
+   Only add reviews that are really on your Google profile, with the reviewer's real name and wording.
