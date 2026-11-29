@@ -181,7 +181,7 @@ border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 #fff,inset 0 -1
 .gl>.fold{position:absolute;right:0;bottom:0;width:var(--f);height:var(--f);z-index:2;pointer-events:none;
 background:linear-gradient(135deg,#ffffff 0,#f1ecd9 30%,#d8cfae 48%,transparent 50%);filter:drop-shadow(-3px -3px 4px rgba(11,31,77,.3))}
 @keyframes fi{from{--f:0px}}
-.js .pe.in:not(.ok){animation:fi 1.1s .55s var(--ease) backwards}
+.js .pe.in:not(.pdn){animation:fi 1.1s .55s var(--ease) backwards}
 .feat.pe{box-shadow:0 0 0 1.5px rgba(200,150,12,.55),0 0 46px rgba(233,185,58,.32),0 30px 56px -22px rgba(11,31,77,.3)}
 
 /* ================= transparent logo ================= */
@@ -810,3 +810,10 @@ main .w.ann{padding-top:0;padding-bottom:0;margin-top:-4px}
  .pg-t{font-size:.7rem}
  .pg .gl{padding:26px 24px 36px}
 }
+/* performance: animations paused by app.js while off screen */
+.az-off,.az-off:before,.az-off:after,.az-off *,.az-off :before,.az-off :after{animation-play-state:paused!important}
+/* blue-box line ripple canvas: sits behind the content, above the box background */
+.gl.nv,.gl.cta,.pl-res,footer{isolation:isolate}
+.pl-res{position:relative;overflow:hidden}
+canvas.rp,.gl>canvas.rp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;border-radius:inherit}
+.gl>canvas.rp+h3{margin-top:0}

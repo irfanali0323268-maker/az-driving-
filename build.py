@@ -388,8 +388,9 @@ def body_index():
 <section class="w">{sec_head("Quick answers", "Common <span class=gr>questions</span>")}<div class="faq">{faq3}</div><p class="rv" style="margin-top:18px"><a class="more" href="/faqs/">Read all FAQs <span aria-hidden="true">→</span></a></p></section>'''
     + latest_posts() + CTA())
 
-def promo_player(cls='gl vp rv'):
-    return (f'<div class="{cls}"><video controls autoplay muted loop playsinline preload="auto" poster="{PROMO_POSTER}?v={V}" width="720" height="724" '
+def promo_player(cls='gl vp rv', eager=False):
+    # below the fold: do not download the 4-6 MB video until it scrolls into view (app.js starts it then). On the videos page it is the main content, so it loads straight away.
+    return (f'<div class="{cls}"><video controls{" autoplay" if eager else ""} muted loop playsinline preload="{"auto" if eager else "none"}" poster="{PROMO_POSTER}?v={V}" width="720" height="724" '
             f'aria-label="AZ Driving School promotional video: learn to drive with confidence in Gloucester, Stroud, Tewkesbury and Cheltenham">'
             f'<source src="{PROMO}?v={V}" type="video/mp4"><source src="{PROMO_WEBM}?v={V}" type="video/webm"><p>Your browser cannot play this video. <a href="{PROMO}?v={V}">Download the AZ Driving School video</a>.</p></video></div>')
 
@@ -410,7 +411,7 @@ def body_videos():
       + f'<section class="w two"><div class="rv"><span class="eyebrow">Promo video &middot; 30 seconds</span><h2>Learn to drive. <span class="gr">Drive with confidence.</span></h2>'
         '<p>AZ Driving School has more than 15 years of experience and has trained over 3,000 students. Press play to see what we offer, then <a href="/contact/">book your first lesson</a>.</p>'
         f'<div class="row"><a class="btn p" href="/contact/">Book Your First Lesson</a><a class="btn" href="/driving-courses/">Explore Our Courses</a></div>'
-        f'<p class="fine">Call or WhatsApp <a href="tel:{PHONE_D}">{PHONE}</a></p></div>{promo_player()}</section>'
+        f'<p class="fine">Call or WhatsApp <a href="tel:{PHONE_D}">{PHONE}</a></p></div>{promo_player(eager=True)}</section>'
       + f'<section class="w">{sec_head("In the video", "What <span class=gr>you will see</span>")}<div class="grid">{pts}</div></section>'
       + f'<section class="w rv"><div class="gl prose"><span class="eyebrow">Transcript</span><h2>Text shown in the video</h2>{tr}</div></section>'
       + CTA('Ready to start driving?'))
