@@ -134,3 +134,7 @@ Home and Success Stories show a "What our learners say" section. It stays hidden
 2. More real reviews: copy them from your Google Business Profile into assets/reviews.json, like
    [{"name":"First L.","rating":5,"text":"Exact words of the review","when":"2 months ago"}]
    Only add reviews that are really on your Google profile, with the reviewer's real name and wording.
+
+AREA PAGES + QUICK BOOKING FORM
+- New pages: /driving-lessons-stroud/, /driving-lessons-tewkesbury/, /driving-lessons-cheltenham/ (edit the text in build.py > AREA_INFO). They are in the sitemap, footer and home page area cards.
+- Quick booking form (name, phone, postcode, lesson type, best times) is on the home page and each area page. It uses api/contact.js, so it needs the same SMTP settings as the contact form. Email is optional there.

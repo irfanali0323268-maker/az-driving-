@@ -135,6 +135,9 @@ NAV = [('about-us', 'About Us'), ('driving-courses', 'Courses'), ('pricing', 'Pr
        ('videos', 'Videos'), ('blog', 'Blog'), ('faqs', 'FAQs'), ('contact', 'Contact')]
 EXTRA = [('success-stories', 'Success Stories'), ('best-driving-school-gloucester', 'Best Driving School'), ('privacy-policy', 'Privacy Policy')]
 NAMES = dict(NAV); NAMES.update(EXTRA); NAMES['index'] = 'Home'
+NAMES.update({'driving-lessons-stroud': 'Driving Lessons in Stroud', 'driving-lessons-tewkesbury': 'Driving Lessons in Tewkesbury', 'driving-lessons-cheltenham': 'Driving Lessons in Cheltenham'})
+AREA_PAGE = {'Stroud': 'driving-lessons-stroud', 'Tewkesbury': 'driving-lessons-tewkesbury', 'Cheltenham': 'driving-lessons-cheltenham'}   # Gloucester is covered by the courses/pricing pages
+AREA_KEYS = set(AREA_PAGE.values())
 PROMO = '/assets/video/az-driving-school-promo.mp4'
 PROMO_WEBM = '/assets/video/az-driving-school-promo.webm'
 PROMO_POSTER = '/assets/video/az-driving-school-promo-poster.webp'
@@ -226,6 +229,9 @@ PAGES = {  # key: (title, meta description)
  'blog': ('Driving Lesson Tips & Guides | AZ Driving School Blog', 'Practical advice from AZ Driving School in Gloucester: how many lessons you need, theory and practical test tips, costs, manual vs automatic and more.'),
  'faqs': ('Driving Lessons FAQs | AZ Driving School Gloucester', 'Answers about driving lessons in Gloucester: prices, booking, manual and automatic lessons, theory tests, practical tests and the areas we cover.'),
  'contact': ('Book Driving Lessons Gloucester | Contact AZ Driving School', f'Book driving lessons in Gloucester. Call or WhatsApp {PHONE}, email {EMAIL} or send an enquiry. Covering Stroud, Tewkesbury and Cheltenham.'),
+ 'driving-lessons-stroud': ('Driving Lessons Stroud | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Stroud from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
+ 'driving-lessons-tewkesbury': ('Driving Lessons Tewkesbury | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Tewkesbury from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
+ 'driving-lessons-cheltenham': ('Driving Lessons Cheltenham | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Cheltenham from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
 }
 PAGE_IMAGES = {'blog': [p['img'] for p in POSTS], 'videos': [PROMO_POSTER],
  'index': [f'/assets/gallery/photo-{i}.webp' for i in list(range(28, 35)) + list(range(1, 9)) + [20, 21, 22, 23]],
@@ -243,6 +249,9 @@ RELATED = {
  'success-stories': [('driving-courses', 'Driving courses we offer'), ('pricing', 'Driving lesson prices'), ('contact', 'Book a lesson')],
  'faqs': [('blog', 'Driving lesson tips and guides'), ('driving-theory-test', 'Theory test preparation'), ('pricing', 'Lesson prices'), ('contact', 'Contact AZ Driving School')],
  'contact': [('driving-courses', 'Driving courses'), ('pricing', 'Driving lesson prices'), ('faqs', 'Driving lesson FAQs')]}
+
+for _a, _k in AREA_PAGE.items():
+    RELATED[_k] = [('pricing', 'Driving lesson prices'), ('driving-courses', 'Driving courses'), ('success-stories', 'Learner success stories'), ('contact', 'Contact AZ Driving School')]
 UPDATED = {'pricing', 'faqs', 'driving-theory-test', 'best-driving-school-gloucester', 'privacy-policy'}
 
 # ----------------------------------------------------------------- HELPERS
@@ -287,7 +296,7 @@ def reviews_block():
     # filled in by app.js from /api/reviews (live Google reviews); stays hidden until real reviews arrive
     return ('<section class="w rv" id="grv" aria-labelledby="grv-h" hidden>' + sec_head("Google reviews", "What our learners <span class=gr>say</span>", "Real Google reviews from our learners in Gloucester and Guildford.").replace("<h2>", "<h2 id=grv-h>")
             + '<div class="grv-sum" id="grv-sum"></div><div class="grid grv-list" id="grv-list"></div>'
-            + '<div class="row c grv-by"><a class="btn p gold" id="grv-link" href="https://www.google.com/search?kgmid=%2Fg%2F11yjzjtn38&amp;q=AZ+Driving+School+%28Gloucester%29" target="_blank" rel="noopener">See Gloucester reviews on Google</a><a class="btn" id="grv-link2" href="https://www.google.com/search?kgmid=%2Fg%2F11xdg4pb4y&amp;q=A+to+Z+Driving+School+%28Guildford%29" target="_blank" rel="noopener">See Guildford reviews on Google</a></div><p class="fine grv-by">Reviews and ratings are from Google.</p></section>')
+            + '<div class="row c grv-by"><a class="btn p gold" id="grv-link" href="https://www.google.com/search?kgmid=%2Fg%2F11yjzjtn38&amp;q=AZ+Driving+School+%28Gloucester%29" target="_blank" rel="noopener">See Gloucester reviews on Google</a></div><p class="fine grv-by">Reviews and ratings are from Google.</p></section>')
 
 def per_hour(name, price, hrs):
     m = re.match(r'^(\d+) Hours?$', hrs)
@@ -362,8 +371,8 @@ def body_index():
         ('Start with two lessons', 'Your first two lessons (2 hours) are [[intro_p]], so you can meet your instructor and see how you get on.'),
         ('Learn at your pace', 'Your instructor assesses your progress and gives you honest advice on what to practise next.'),
         ('Take your tests', 'Book your theory and practical tests through GOV.UK. Your instructor can advise when you are ready.')]))
-    areas = ''.join(f'<a class="gl pe rv area" href="/pricing/">{PE}<span class="ico3d"><img src="/assets/areas/{ICON3D[a]}.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span><h3>Driving lessons in {a}</h3>'
-        f'<p>{d}</p><span class="more">See {a} prices <span aria-hidden="true">→</span></span></a>' for a, d in [
+    areas = ''.join(f'<a class="gl pe rv area" href="{L(AREA_PAGE[a]) if a in AREA_PAGE else "/pricing/"}">{PE}<span class="ico3d"><img src="/assets/areas/{ICON3D[a]}.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span><h3>Driving lessons in {a}</h3>'
+        f'<p>{d}</p><span class="more">{"See " + a + " lessons" if a in AREA_PAGE else "See " + a + " prices"} <span aria-hidden="true">→</span></span></a>' for a, d in [
         ('Gloucester', 'Our home base in Gloucester. Standard lessons from £[[from]] per hour.'),
         ('Stroud', 'Manual and automatic lessons from £[[from]] per hour.'),
         ('Tewkesbury', 'Flexible lesson times from £[[from]] per hour.'),
@@ -395,7 +404,7 @@ def body_index():
 <p class="rv" style="margin-top:22px"><a class="more" href="/driving-courses/">View all driving courses <span aria-hidden="true">→</span></a></p></section>
 {planner()}
 <section class="w">{sec_head("How it works", "From first call to <span class=gr>confident driver</span>")}<div class="grid steps">{steps}</div></section>
-'''
+''' + quick_form('home')
     + gallery(list(range(28, 35)) + list(range(1, 9)) + [20, 21, 22, 23]) + reviews_block() +
     f'''<section class="w">{sec_head("Areas we cover", "Driving lessons across <span class=gr>Gloucestershire</span>")}<div class="grid">{areas}</div></section>
 <section class="w">{sec_head("Why AZ Driving School", "Why choose <span class=gr>AZ Driving School?</span>")}<div class="grid">{why}</div><p class="rv" style="margin-top:22px"><a class="more" href="/best-driving-school-gloucester/">How to choose the best driving school in Gloucester <span aria-hidden="true">→</span></a> &nbsp;·&nbsp; <a class="more" href="/success-stories/">See learner success stories <span aria-hidden="true">→</span></a></p></section>
@@ -598,8 +607,75 @@ def latest_posts():
     return (f'<section class="w">{sec_head("From the blog", "Tips and <span class=gr>guides</span> for learners", "Straight answers on lessons, tests and costs.")}'
             f'<div class="grid blog">{"".join(post_card(p) for p in POSTS[:3])}</div><p class="rv" style="margin-top:22px"><a class="more" href="/blog/">Read all articles <span aria-hidden="true">→</span></a></p></section>')
 
+
+# ----------------------------------------------------------------- QUICK BOOKING FORM + AREA PAGES
+def qinp(i, l, t='text', ac='', ph='', req=True):
+    return (f'<div class="fld"><label for="{i}">{l}</label><input id="{i}" name="{i}" type="{t}"{" required" if req else ""}'
+            f'{(" autocomplete=%s" % ac) if ac else ""}{(" placeholder=%s" % chr(34) + ph + chr(34)) if ph else ""}><div class="er" aria-live="polite"></div></div>')
+def qsel(i, l, opts, sel_=None):
+    return f'<div class="fld"><label for="{i}">{l}</label><select id="{i}" name="{i}">' + ''.join(f'<option{" selected" if o == sel_ else ""}>{o}</option>' for o in opts) + '</select></div>'
+
+def quick_form(src='home', area=None, h2='Book your first <span class=gr>lesson</span>'):
+    where = f' in {area}' if area else ''
+    return (f'<section class="w" id="book">{sec_head("Book online", h2, "Tell us a few details and we will call or message you back. First two lessons (2 hours): [[intro_p]].")}'
+      f'<form class="gl rv qf" id="qf" data-src="{esc(src)}" novalidate><h3 style="font-size:1.4rem;margin:0 0 4px">Request your first lesson{where}</h3>'
+      f'<p class="fine" style="margin:0 0 6px">Takes about 30 seconds. No email needed.</p>'
+      f'<div class="fr">{qinp("qn","Full Name","text","name")}{qinp("qp","Phone Number","tel","tel")}</div>'
+      f'<div class="fr">{qinp("qc","Your Postcode","text","postal-code","e.g. GL1 4LR")}{qsel("ql","Area",AREAS,area)}</div>'
+      f'<div class="fr">{qsel("qt","Lesson type",["Manual","Automatic","Not sure yet"])}{qsel("qw","Best times",["Weekday daytime","Weekday evenings","Weekends","Flexible"])}</div>'
+      '<div class="hp" aria-hidden="true"><label for="qweb">Leave this field empty</label><input id="qweb" name="qweb" type="text" tabindex="-1" autocomplete="off"></div>'
+      f'<p id="qst" role="status" class="fine"></p><button class="btn p gold wide" type="submit">Request My First Lesson</button>'
+      f'<p class="fine" style="text-align:center;margin-top:12px">Prefer to talk? Call <a href="tel:{PHONE_D}">{PHONE}</a> or <a href="{WA}" target="_blank" rel="noopener">message us on WhatsApp</a>.</p></form></section>')
+
+AREA_INFO = {
+ 'Stroud': {
+  'lead': 'AZ Driving School teaches manual and automatic lessons in Stroud and the surrounding area. Whether you are starting from scratch, switching instructor or rebuilding confidence after a break, every lesson is planned around you.',
+  'points': [('Hills, bends and country lanes', 'Stroud and its valleys mean plenty of hills and narrow lanes. They are excellent practice for hill starts, clutch control and judging road width, and your instructor builds these skills up step by step.'),
+             ('Manual or automatic', 'Learn in a manual car for a licence that covers both types, or choose automatic and focus on the road. Your instructor can talk you through which suits you.'),
+             ('Lessons that fit your week', 'Tell us when you are free and we will plan lessons around work, study and family life.')],
+  'faq': [('Do you teach driving lessons in Stroud?', 'Yes. AZ Driving School teaches manual and automatic driving lessons in Stroud, as well as Gloucester, Tewkesbury and Cheltenham.'),
+          ('How much are driving lessons in Stroud?', 'A standard one-hour lesson is [[std_p]]. Your first two lessons (2 hours) are [[intro_p]]. The same prices apply in every area we cover.'),
+          ('Can I learn in an automatic car in Stroud?', 'Yes, automatic and manual lessons are both available. Ask us about availability when you enquire.')]},
+ 'Tewkesbury': {
+  'lead': 'AZ Driving School teaches manual and automatic lessons in Tewkesbury and the surrounding area. Friendly, patient instruction for complete beginners, returning drivers and anyone who wants to feel more confident behind the wheel.',
+  'points': [('Town streets to faster roads', 'Tewkesbury has narrow town-centre streets as well as busier main roads, and the M5 is close by. That gives you a good mix of conditions to learn in, at a pace you are comfortable with.'),
+             ('Motorway lessons available', 'Once you are ready, motorway lessons teach you to join, lane-change and exit calmly. They are also popular with newly qualified drivers.'),
+             ('Flexible lesson times', 'Tell us what suits you and we will plan your lessons around your week.')],
+  'faq': [('Do you teach driving lessons in Tewkesbury?', 'Yes. AZ Driving School teaches manual and automatic driving lessons in Tewkesbury, as well as Gloucester, Stroud and Cheltenham.'),
+          ('How much are driving lessons in Tewkesbury?', 'A standard one-hour lesson is [[std_p]]. Your first two lessons (2 hours) are [[intro_p]]. The same prices apply in every area we cover.'),
+          ('Do you offer motorway lessons near Tewkesbury?', 'Yes. Motorway lessons are available, so you can build confidence on faster roads with your instructor beside you.')]},
+ 'Cheltenham': {
+  'lead': 'AZ Driving School teaches manual and automatic lessons in Cheltenham and the surrounding area, with friendly, patient instructors. From your very first lesson to a refresher after you pass, we plan every lesson around you.',
+  'points': [('A busy town to learn in', 'Cheltenham has busy town-centre traffic, roundabouts and plenty of pedestrians. Your instructor builds up gradually, starting on quieter roads until you are ready for more.'),
+             ('Manual, automatic and intensive', 'Choose manual or automatic, and ask about intensive lessons if you have a deadline. Your instructor will advise on what suits you.'),
+             ('Lessons that fit your week', 'Tell us when you are free and we will plan lessons around work, study and family life.')],
+  'faq': [('Do you teach driving lessons in Cheltenham?', 'Yes. AZ Driving School teaches manual and automatic driving lessons in Cheltenham, as well as Gloucester, Stroud and Tewkesbury.'),
+          ('How much are driving lessons in Cheltenham?', 'A standard one-hour lesson is [[std_p]]. Your first two lessons (2 hours) are [[intro_p]]. The same prices apply in every area we cover.'),
+          ('Do you offer intensive driving lessons in Cheltenham?', 'Intensive lessons are available for learners with a deadline. Please ask about availability when you enquire.')]},
+}
+
+def body_area(area):
+    k = AREA_PAGE[area]; I = AREA_INFO[area]
+    others = [x for x in AREAS if x != area]
+    oth = ''.join(f'<a class="gl pe rv area" href="{L(AREA_PAGE[x]) if x in AREA_PAGE else "/driving-courses/"}">{PE}<span class="ico3d"><img src="/assets/areas/{ICON3D[x]}.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span><h3>Driving lessons in {x}</h3><p>Manual and automatic lessons from &pound;[[from]] per hour.</p><span class="more">{"See " + x + " lessons" if x in AREA_PAGE else "See our courses"} <span aria-hidden="true">&rarr;</span></span></a>' for x in others)
+    faq = ''.join(f'<details class="gl rv"><summary>{q}</summary><p>{an}</p></details>' for q, an in I['faq'])
+    strip = ('<section class="w rv"><div class="gl stats" style="text-align:center"><div class="st"><div class="big">&pound;[[from]]</div><span>Lessons from, per hour</span></div>'
+             '<div class="st"><div class="big">2 hours</div><span>First two lessons: [[intro_p]]</span></div>'
+             '<div class="st"><div class="big">15+</div><span>Years of experience</span></div></div></section>')
+    return (head('Driving lessons', f'Driving Lessons in <span class="gr">{area}</span>', f'Manual and automatic lessons with friendly, patient instructors in {area}.', k)
+      + f'<section class="w rv"><div class="gl prose"><p>{I["lead"]}</p><p>Our first two lessons (2 hours) are [[intro_p]], so you can meet your instructor and see how you get on before committing. Prices are the same in every area we cover: see the <a href="/pricing/">pricing page</a> for every rate.</p></div></section>'
+      + strip
+      + f'<section class="w">{sec_head("Learning in " + area, f"Why learners in {area} <span class=gr>choose us</span>")}<div class="grid">{info(I["points"])}</div></section>'
+      + f'<section class="w">{sec_head("Our lessons", f"Lessons available in <span class=gr>{area}</span>", "Choose the course that suits you. All of these can be booked in " + area + ".")}<div class="grid">{"".join(card(i) for i in (0, 1, 2))}</div><p class="rv" style="margin-top:22px"><a class="more" href="/driving-courses/">View all driving courses <span aria-hidden="true">&rarr;</span></a></p></section>'
+      + quick_form('area-' + area.lower(), area)
+      + reviews_block()
+      + f'<section class="w">{sec_head("Questions", f"Driving lessons in <span class=gr>{area}</span>: quick answers")}<div class="faq">{faq}</div></section>'
+      + f'<section class="w">{sec_head("Other areas", "We also teach in <span class=gr>these areas</span>")}<div class="grid">{oth}</div></section>'
+      + CTA(f'Ready to start driving in {area}?', 'Call, WhatsApp or send an enquiry and we will help you choose the right lessons.'))
+
 BODIES = {'videos': body_videos, 'best-driving-school-gloucester': body_best, 'privacy-policy': body_privacy, 'blog': body_blog, 'index': body_index, 'about-us': body_about, 'driving-courses': body_courses, 'driving-theory-test': body_theory,
-          'success-stories': body_success, 'pricing': body_pricing, 'faqs': body_faqs, 'contact': body_contact}
+          'success-stories': body_success, 'pricing': body_pricing, 'faqs': body_faqs, 'contact': body_contact,
+          'driving-lessons-stroud': lambda: body_area('Stroud'), 'driving-lessons-tewkesbury': lambda: body_area('Tewkesbury'), 'driving-lessons-cheltenham': lambda: body_area('Cheltenham')}
 
 # ----------------------------------------------------------------- SCHEMA
 BIZ = {"@type": ["EducationalOrganization", "LocalBusiness"], "@id": BASE + "/#business", "name": "AZ Driving School", "alternateName": "AZ Driving",
@@ -630,6 +706,10 @@ def ld(k, t, d):
     if k == 'faqs':
         pg["mainEntity"] = [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for _, qs in FAQ for q, a in qs]
     g.append(pg)
+    if k in AREA_KEYS:
+        _ar = [x for x, y in AREA_PAGE.items() if y == k][0]
+        g.append({"@type": "Service", "@id": U(k) + "#service", "name": _ar + " driving lessons", "serviceType": "Driving lessons", "provider": {"@id": BASE + "/#business"}, "areaServed": {"@type": "City", "name": _ar}, "url": U(k)})
+        g.append({"@type": "FAQPage", "@id": U(k) + "#faq", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": an}} for q, an in AREA_INFO[_ar]['faq']]})
     if k != 'index':
         g.append({"@type": "BreadcrumbList", "@id": U(k) + "#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": NAMES[k], "item": U(k)}]})
     if k == 'blog':
@@ -681,7 +761,7 @@ def page(k, t, d, body, robots='index,follow,max-image-preview:large,max-snippet
     cn = f'<link rel="canonical" href="{U(k)}"><link rel="alternate" hreflang="en-GB" href="{U(k)}"><link rel="alternate" hreflang="x-default" href="{U(k)}">' if canon else ''
     sc = f'<script type="application/ld+json">{schema}</script>' if schema else ''
     pre = '<link rel="preload" as="image" href="/assets/logo-poster.webp" fetchpriority="high">' if k == 'index' else ''
-    areas = ''.join(f'<a href="/pricing/">{a}</a>' for a in AREAS)
+    areas = ''.join(f'<a href="{L(AREA_PAGE[x]) if x in AREA_PAGE else "/driving-courses/"}">{x}</a>' for x in AREAS)
     wa_widget = ('<div class="wa" id="wa"><div class="wp" id="wp" role="dialog" aria-label="Chat with AZ Driving School on WhatsApp" hidden>'
       '<div class="wh"><img src="/assets/favicon.png" alt="" width="44" height="44" loading="lazy"><div><b>AZ Driving School</b><small>Chat on WhatsApp</small></div>'
       '<button class="wx" id="wx" aria-label="Close chat panel" type="button">×</button></div>'

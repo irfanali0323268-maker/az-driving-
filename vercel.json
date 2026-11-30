@@ -82,6 +82,21 @@
       "permanent": true
     },
     {
+      "source": "/driving-lessons-stroud.html",
+      "destination": "/driving-lessons-stroud/",
+      "permanent": true
+    },
+    {
+      "source": "/driving-lessons-tewkesbury.html",
+      "destination": "/driving-lessons-tewkesbury/",
+      "permanent": true
+    },
+    {
+      "source": "/driving-lessons-cheltenham.html",
+      "destination": "/driving-lessons-cheltenham/",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true

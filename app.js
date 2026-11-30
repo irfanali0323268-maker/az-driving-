@@ -508,10 +508,37 @@ Promise.all([get('/api/reviews'),get('/assets/reviews.json')]).then(([d,own])=>{
  if(all.length>=3&&!matchMedia('(prefers-reduced-motion:reduce)').matches){   /* moving strip: cards scroll sideways forever, pause on hover/touch */
   const mq=el('div','grv-mq'),tr=el('div','grv-tr');[...list.children].forEach(c=>tr.appendChild(c));
   [...tr.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.inert=true;tr.appendChild(k)});
-  tr.style.setProperty('--d',Math.max(24,all.length*7)+'s');mq.appendChild(tr);list.replaceWith(mq);mq.setAttribute('role','region');mq.setAttribute('aria-label','Google reviews')}
+  mq.appendChild(tr);list.replaceWith(mq);mq.setAttribute('role','region');mq.setAttribute('aria-label','Google reviews (drag or swipe to browse)');mq.tabIndex=0;drive(mq,tr,all.length)}
  else list.classList.add('grv-still');
  if(d&&d.url&&/^https:\/\//.test(d.url))document.getElementById('grv-link').href=d.url;
- sec.hidden=false})})();
+ sec.hidden=false})
+/* reviews strip: keeps scrolling by itself (fast), and can be dragged with a mouse, swiped with a finger, scrolled sideways with a trackpad, or moved with the arrow keys; flicks coast, then it resumes on its own */
+function drive(mq,tr,n){
+ const AUTO=95,GAP=18;let L=0,pos=0,vel=0,drag=false,lx=0,lt=0,est=0,quiet=0,hover=false,run=0,last=0,vis=true,moved=0;
+ const measure=()=>{const c=tr.children[n];L=c?c.offsetLeft:0};
+ const wake=()=>{if(!run&&vis&&!document.hidden){run=1;last=performance.now();requestAnimationFrame(frame)}};
+ function frame(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
+  if(!L)measure();
+  if(L){
+   if(!drag){
+    if(Math.abs(vel)>8){pos+=vel*dt;vel*=Math.exp(-dt*3.4)}else vel=0;
+    if(!vel&&now-quiet>900&&!hover)pos+=AUTO*dt}
+   pos=((pos%L)+L)%L;tr.style.transform='translate3d('+(-pos).toFixed(2)+'px,0,0)'}
+  if(vis&&!document.hidden)requestAnimationFrame(frame);else run=0}
+ mq.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=true;moved=0;lx=e.clientX;lt=performance.now();est=0;vel=0;try{mq.setPointerCapture(e.pointerId)}catch(_){}wake()});
+ mq.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover=true;if(!drag)return;
+  const now=performance.now(),dx=e.clientX-lx,dt=Math.max(.001,(now-lt)/1000);pos-=dx;moved+=Math.abs(dx);
+  est=est*.6+(-dx/dt)*.4;lx=e.clientX;lt=now;quiet=now});
+ const up=()=>{if(!drag)return;drag=false;quiet=performance.now();vel=Math.max(-3500,Math.min(3500,performance.now()-lt<90?est:0))};
+ mq.addEventListener('pointerup',up);mq.addEventListener('pointercancel',up);
+ mq.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hover=false;});
+ mq.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();pos+=e.deltaX;quiet=performance.now();wake()}},{passive:false});
+ mq.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){vel=1400;quiet=performance.now();wake();e.preventDefault()}else if(e.key==='ArrowLeft'){vel=-1400;quiet=performance.now();wake();e.preventDefault()}});
+ mq.addEventListener('dragstart',e=>e.preventDefault());
+ if('IntersectionObserver'in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)wake()},{rootMargin:'120px'}).observe(mq);
+ if('ResizeObserver'in window)new ResizeObserver(measure).observe(tr);
+ addEventListener('resize',measure);document.addEventListener('visibilitychange',wake);wake()}
+})();
 
 /* ===== Learner-car cursor: top-down car follows the pointer exactly, turns smoothly toward its direction of travel, steers its front wheels, rolls its wheels, brake-lights when slowing, headlights + zoom on clickable things, springy squash on press ===== */
 (()=>{
@@ -556,3 +583,35 @@ function frame(now){
  const idle=dist<.05&&Math.abs(steer)<.2&&b<.02&&Math.abs(sv)<.01&&Math.abs(tsc-sc)<.002;
  if(idle||document.hidden){run=0}else requestAnimationFrame(frame)}
 })();
+
+/* ===== quick booking form: name + phone + postcode -> same email function as the contact form (no email address needed) ===== */
+(()=>{const f=document.getElementById('qf');if(!f)return;
+const g=id=>document.getElementById(id),v=id=>(g(id).value||'').trim();
+const PC=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/;
+const flag=(id,m)=>{const e=g(id),r=e.nextElementSibling;if(r&&r.classList.contains('er'))r.textContent=m||'';e.setAttribute('aria-invalid',!!m);return m?1:0};
+const wa=()=>{const A=window.AZ||{};return{wa:A.wa||'',phone:A.phone||'',phoneD:A.phoneD||'',email:A.email||''}};
+f.addEventListener('submit',async e=>{e.preventDefault();
+ let bad=0;bad+=flag('qn',v('qn').length<2?'Please enter your name.':'');bad+=flag('qp',!/^[+\d][\d\s()-]{7,}$/.test(v('qp'))?'Enter a valid phone number.':'');bad+=flag('qc',!PC.test(v('qc'))?'Enter a valid UK postcode.':'');
+ const st=g('qst'),btn=f.querySelector('button[type=submit]');st.className='fine';
+ if(bad){st.textContent='Please fix the highlighted fields.';return}
+ const label=btn.textContent;btn.disabled=true;btn.textContent='Sending…';st.textContent='Sending your request…';
+ const t=v('qt'),msg='Quick booking form ('+(f.dataset.src||'site')+'). Postcode: '+v('qc').toUpperCase()+'. Lesson type: '+t+'. Best times: '+v('qw')+'. Please call or WhatsApp to arrange.';
+ try{
+  const body=JSON.stringify({name:v('qn'),phone:v('qp'),email:'',course:t==='Not sure yet'?'First lessons (manual or automatic not decided)':t+' driving lessons',location:v('ql'),method:'Phone',message:msg,website:v('qweb')});
+  const post=u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body});
+  let r=await post('/api/contact/');if(r.status===404||r.status===405)r=await post('/api/contact');
+  const j=await r.json().catch(()=>({}));
+  if(r.status===400&&j.fields){btn.disabled=false;btn.textContent=label;if(j.fields.name)flag('qn','Please enter your name.');if(j.fields.phone)flag('qp','Enter a valid phone number.');st.textContent='Please fix the highlighted fields.';return}
+  if(!r.ok||!j.ok)throw new Error(j.error||'send_failed');
+  const nm=v('qn').split(' ')[0];
+  f.innerHTML='<div class="ok" role="status"><span class="okc" aria-hidden="true">✓</span><h3 style="font-size:1.6rem">Thank you, <span class="nm"></span>!</h3><p>Your request has been sent. We will call or message you soon to arrange your first lesson.</p></div>';
+  f.querySelector('.nm').textContent=nm;f.scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){
+  btn.disabled=false;btn.textContent=label;st.className='fine bad';
+  const c=wa(),tx='Hi AZ Driving School, my name is '+v('qn')+'. Phone: '+v('qp')+'. Postcode: '+v('qc').toUpperCase()+'. Area: '+v('ql')+'. Lesson type: '+t+'. Best times: '+v('qw')+'.';
+  const h=document.createElement('span');h.textContent='Sorry, we could not send that just now. Please ';
+  const a1=document.createElement('a');a1.href='https://wa.me/'+c.wa+'?text='+encodeURIComponent(tx);a1.target='_blank';a1.rel='noopener';a1.textContent='send it on WhatsApp (already filled in)';
+  const m=document.createElement('span');m.textContent=' or call ';const a2=document.createElement('a');a2.href='tel:'+c.phoneD;a2.textContent=c.phone;
+  st.textContent='';st.append(h,a1,m,a2,'.')}});
+})();
+

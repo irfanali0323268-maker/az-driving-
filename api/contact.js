@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
   const errors = {};
   if (name.length < 2) errors.name = true;
   if (!/^[+\d][\d\s()-]{7,}$/.test(phone)) errors.phone = true;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = true;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = true;   // email is optional (quick booking form)
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, error: 'invalid', fields: errors });
 
   if (!(c.host && c.user && c.pass && c.to.length)) {
@@ -163,7 +163,7 @@ module.exports = async function handler(req, res) {
   }
 
   const rows = [
-    ['Name', name], ['Phone', phone], ['Email', email], ['Course', course || '-'],
+    ['Name', name], ['Phone', phone], ['Email', email || '-'], ['Course', course || '-'],
     ['Location', location || '-'], ['Preferred contact', method || '-'], ['Message', message || '-']
   ];
   const text = 'New enquiry from azdriving.co.uk\r\n\r\n' + rows.map(r => r[0] + ': ' + r[1]).join('\r\n') + '\r\n';
@@ -174,14 +174,14 @@ module.exports = async function handler(req, res) {
     '<table style="width:100%;border-collapse:collapse;border:1px solid #e3e6ee;border-top:0" cellpadding="10">' +
     rows.map(r => '<tr><td style="width:150px;background:#f5f3ec;border-bottom:1px solid #e3e6ee;font-weight:bold;vertical-align:top">' + esc(r[0]) +
       '</td><td style="border-bottom:1px solid #e3e6ee;vertical-align:top;white-space:pre-wrap">' + esc(r[1]) + '</td></tr>').join('') +
-    '</table><p style="font-size:12px;color:#667;margin-top:14px">Press Reply to answer ' + esc(name) + ' directly.</p></div>';
+    '</table><p style="font-size:12px;color:#667;margin-top:14px">' + (email ? 'Press Reply to answer ' + esc(name) + ' directly.' : 'No email was given: please call or WhatsApp ' + esc(phone) + '.') + '</p></div>';
 
   const subject = 'New enquiry: ' + name + (course ? ' - ' + course : '');
   const bnd = '=_azd_' + Date.now().toString(36) + Math.random().toString(36).slice(2);
   const raw = [
     'From: ' + header('AZ Driving School Website') + ' <' + c.user + '>',
     'To: ' + c.to.map(t => '<' + t + '>').join(', '),
-    'Reply-To: ' + header(name) + ' <' + email + '>',
+    ...(email ? ['Reply-To: ' + header(name) + ' <' + email + '>'] : []),
     'Subject: ' + header(subject),
     'Date: ' + new Date().toUTCString().replace('GMT', '+0000'),
     'Message-ID: <' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2) + '@' + (c.user.split('@')[1] || 'azdriving.co.uk') + '>',
