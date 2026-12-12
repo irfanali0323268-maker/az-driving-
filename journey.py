@@ -182,7 +182,7 @@ def scene_intro():
         + '<g class="i-car">' + im('car-side', 60, 622, 540, 238) + '</g>'
         + '<g class="i-ins">' + im('usama-thumbsup', 680, 245, 268, 640) + '</g>'
         '<g class="i-bub" filter="url(#jSoft)"><path d="M320 150H620Q640 150 640 170V236L704 300L606 274H320Q300 274 300 254V170Q300 150 320 150Z" fill="#fffdf7"/>'
-        '<text x="324" y="204" font-size="36" font-weight="800" fill="#0b1f4d" font-family="Georgia,serif">Hi, I’m Usama.</text>'
+        '<text x="324" y="204" font-size="33" font-weight="800" fill="#0b1f4d" font-family="Georgia,serif">Hi, I’m M. Irfan.</text>'
         '<text class="bt" x="324" y="244" font-size="21" fill="#46526f" font-family="Arial,sans-serif">I’ll guide you every step.</text></g>'
         '</svg>')
 
@@ -252,13 +252,13 @@ def body_journey(PHONE, PHONE_D, WA, quote):
             '<img class="jlogo" src="/assets/logo.webp" alt="AZ Driving School" width="150" height="76"><span class="eyebrow">Your journey to becoming a confident driver</span>'
             '<h1>Every Great Driver Starts Somewhere.</h1><p class="jsub">Your journey to becoming a confident driver starts with AZ Driving School.</p>'
             '<div class="jfacts"><span><b>15+</b> years of experience</span><span><b>3,000+</b> students trained</span></div>'
-            '<p class="jmeet"><b>Meet your instructor.</b> Get to know Usama and ask anything before you start.</p><span class="jhint" aria-hidden="true">Scroll to start the journey</span>', 'first')
+            '<p class="jmeet"><b>Meet your instructor.</b> Get to know M. Irfan and ask anything before you start.</p><span class="jhint" aria-hidden="true">Scroll to start the journey</span>', 'first')
         + chap(2, scene_basics(), '<span class="eyebrow">Your first lessons</span><h2>First, Let’s Learn the Basics.</h2>'
             + ticks(['Understanding the controls', 'Steering and positioning', 'Mirrors and observations', 'Starting and stopping safely']))
         + chap(3, scene_roundabout(), '<span class="eyebrow">Confidence on real roads</span><h2>Master the Roundabout.</h2><p class="jmotto">Look. Signal. Position. Give Way.</p>'
             + ticks(['Check your mirrors', 'Choose the correct lane', 'Observe approaching traffic', 'Enter when it is safe', 'Signal left before your exit', 'Exit safely']))
         + chap(4, scene_together(), '<span class="eyebrow">Learning with your instructor</span><h2>You’re Never Learning Alone.</h2>'
-            '<p class="jquote">“In every lesson, I’ll help you understand the road, improve your skills and build confidence.” <span>Usama</span></p>' + sk)
+            '<p class="jquote">“In every lesson, I’ll help you understand the road, improve your skills and build confidence.” <span>M. Irfan</span></p>' + sk)
         + chap(5, scene_test(), '<span class="eyebrow">Test day</span><h2>Now It’s Time to Show What You’ve Learned.</h2>'
             '<div class="jtest"><div class="jring" role="img" aria-label="Journey progress"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="jr" cx="60" cy="60" r="50"/></svg><b><span class="jpct">0</span>%</b></div>'
             + ticks(['Prepare for your theory test', 'Practise your driving skills', 'Build confidence', 'Take your practical test']) + '</div>'
