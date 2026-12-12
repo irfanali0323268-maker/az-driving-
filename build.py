@@ -804,7 +804,9 @@ def write(path, s):
     open(path, 'w', encoding='utf-8').write(s)
 
 # ----------------------------------------------------------------- BUILD
-for old in glob.glob('*.html'): os.remove(old)
+for old in glob.glob('*.html'):
+    if old.startswith('google'): continue  # keep Google Search Console verification file
+    os.remove(old)
 for k, (t, d) in PAGES.items():
     b = BODIES[k]()
     if k in RELATED:
