@@ -82,6 +82,11 @@
       "permanent": true
     },
     {
+      "source": "/your-driving-journey.html",
+      "destination": "/your-driving-journey/",
+      "permanent": true
+    },
+    {
       "source": "/driving-lessons-stroud.html",
       "destination": "/driving-lessons-stroud/",
       "permanent": true

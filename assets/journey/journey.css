@@ -1,0 +1,154 @@
+/* AZ Driving School - scroll story "Your journey to becoming a confident driver" */
+.jdefs{position:absolute;width:0;height:0;overflow:hidden}
+.journey{position:relative;background:linear-gradient(180deg,#fbf6ea,#f6efdc 40%,#f8f2e3)}
+.jsc{position:relative;height:250vh}
+.jsc.first{height:210vh}.jsc.last{height:190vh}
+.jst{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.jart{position:absolute;inset:0}
+.jart svg{display:block;width:100%;height:100%}
+.jart .whl{transform-box:view-box}
+/* chapter seams: a soft cream fade so one scene melts into the next */
+.jsc:not(.first) .jst::before,.jsc:not(.last) .jst::after{content:"";position:absolute;left:0;right:0;height:9vh;z-index:1;pointer-events:none}
+.jsc:not(.first) .jst::before{top:0;background:linear-gradient(#f8f1df,rgba(248,241,223,0))}
+.jsc:not(.last) .jst::after{bottom:0;background:linear-gradient(rgba(248,241,223,0),#f8f1df)}
+
+/* the chapter card */
+.jcard{position:absolute;z-index:3;right:clamp(96px,8vw,150px);top:50%;width:min(470px,36vw);padding:34px 34px 30px;border-radius:30px;
+ background:linear-gradient(160deg,rgba(255,253,247,.9),rgba(255,251,240,.74));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+ border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 30px 60px -30px rgba(60,48,10,.35),0 2px 6px rgba(60,48,10,.06);
+ transform:translate3d(0,calc(-50% + var(--cy,0px)),0);opacity:var(--co,1)}
+.jcard h1,.jcard h2{margin:0 0 .4em}
+.jcard h1{font-size:clamp(2.2rem,3.4vw,3.3rem)}
+.jcard h2{font-size:clamp(1.7rem,2.5vw,2.35rem)}
+.jcard .eyebrow{margin-bottom:10px}
+.jnum{position:absolute;left:-22px;top:30px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 1.15rem var(--serif);color:#fff;
+ background:linear-gradient(160deg,#2652b8,#0b1f4d);box-shadow:0 10px 20px -8px rgba(11,31,77,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.jlogo{display:block;width:150px;height:auto;margin:0 0 14px}
+.jsub{font-size:1.1rem;color:var(--mut)}
+.jfacts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.jfacts span{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(200,150,12,.28);font-size:.92rem;color:var(--mut)}
+.jfacts b{color:var(--navy);font-family:var(--serif);font-size:1.05rem}
+.jmeet{margin:0;font-size:.98rem;opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.jmeet.on{opacity:1;transform:none}.jmeet b{color:var(--navy)}
+.jhint{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-size:.85rem;color:var(--gd);font-weight:600}
+.jhint::before{content:"";width:18px;height:28px;border:2px solid var(--gold);border-radius:10px;background:radial-gradient(circle at 50% 30%,var(--gold) 2.5px,transparent 3px) no-repeat;animation:jmouse 1.6s ease-in-out infinite}
+@keyframes jmouse{50%{background-position:0 7px}}
+.jmotto{font:700 1.2rem var(--serif);color:var(--gd);margin:-4px 0 14px}
+
+/* checklists: items light up as the story reaches them */
+.jlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.jlist li{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:16px;color:var(--mut);background:rgba(255,255,255,.55);border:1px solid transparent;
+ transition:background .4s var(--ease),color .4s,border-color .4s,transform .5s var(--ease)}
+.jlist i{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #cfd5df;position:relative;transition:background .35s,border-color .35s}
+.jlist i::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .35s var(--ease)}
+.jlist li.done i{background:#2a9d5c;border-color:#2a9d5c}.jlist li.done i::after{transform:rotate(45deg) scale(1)}
+.jlist li.done{color:var(--navy)}
+.jlist li.act{background:#fff;border-color:rgba(200,150,12,.45);color:var(--navy);font-weight:700;transform:translateX(6px);box-shadow:0 10px 22px -14px rgba(120,90,0,.45)}
+.jlist li.act i{border-color:var(--gold)}
+
+/* chapter 4 skill tiles */
+.jquote{font:italic 1.08rem/1.55 var(--serif);color:var(--navy);margin:0 0 16px}
+.jquote span{display:block;font:600 .85rem var(--sans);font-style:normal;color:var(--gd);margin-top:6px}
+.jskills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jsk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:18px;text-align:center;font-size:.84rem;font-weight:600;color:var(--mut);
+ background:rgba(255,255,255,.6);border:1px solid rgba(11,31,77,.06);transition:transform .45s var(--ease),background .4s,color .4s,box-shadow .4s}
+.jsk svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jsk.act{background:#fff;color:var(--navy);transform:translateY(-4px);box-shadow:0 16px 26px -16px rgba(11,31,77,.5),0 0 0 2px rgba(200,150,12,.5)}
+.jsk.act svg{color:var(--gold)}
+
+/* chapter 5 progress ring */
+.jtest{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:center}
+.jring{position:relative;width:118px;height:118px}
+.jring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.jring circle{fill:none;stroke:#e9e3d0;stroke-width:10}
+.jring .jr{stroke:url(#jGold);stroke-linecap:round;stroke-dasharray:314.2;stroke-dashoffset:314.2}
+.jring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 1.5rem var(--serif);color:var(--navy)}
+.jtest .jlist{margin:0}.jtest .jlist li{padding:7px 12px;font-size:.92rem}
+
+/* chapter 6 */
+.jwow{font-size:clamp(2.8rem,5vw,4.4rem)!important;letter-spacing:-.02em;background:linear-gradient(100deg,#0b1f4d,#2652b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jtag{font:italic 700 1.2rem/1.4 var(--serif);color:var(--gd);margin:2px 0 4px}.jtag span{display:block;font:700 .8rem var(--sans);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin-top:4px}
+.jconf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* scene art details */
+.i-bub,.stamp{opacity:0}
+.rlabel{opacity:0}
+.ind{opacity:.25}
+.ind.on{opacity:1}
+
+/* right-side journey road (desktop) */
+.jrail{position:fixed;right:22px;top:50%;height:min(62vh,560px);width:56px;transform:translateY(-50%);z-index:40;opacity:0;transition:opacity .4s}
+.jrail.on{opacity:1}
+.jroad{position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;border-radius:12px;background:#5d636e;box-shadow:inset 0 0 0 3px #e9e2cc,0 10px 24px -12px rgba(0,0,0,.4);overflow:hidden}
+.jroad::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px dashed rgba(255,255,255,.75);transform:translateX(-50%)}
+.jfill{position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(#e9b93a,#c8960c);opacity:.55;transform-origin:0 0;transform:scaleY(var(--jp,0))}
+.jcar{position:absolute;left:50%;top:0;width:24px;height:auto;margin:-24px 0 0 -12px;transform:translateY(var(--jy,0px)) rotate(180deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));transition:transform .12s linear}
+.jstop{position:absolute;top:var(--y);right:50%;margin-right:16px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;flex-direction:row-reverse;text-decoration:none}
+.jstop b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 .78rem var(--sans);color:var(--navy);background:#fff;border:2px solid #d9d2bb;transition:background .3s,color .3s,border-color .3s}
+.jstop span{font:600 .78rem var(--sans);color:var(--navy);background:rgba(255,253,247,.92);padding:4px 10px;border-radius:999px;opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.3)}
+.jstop:hover span,.jstop:focus-visible span{opacity:1;transform:none}
+.jstop.done b,.jstop.cur b{background:var(--navy);color:#fff;border-color:var(--navy)}
+.jstop.cur b{box-shadow:0 0 0 5px rgba(233,185,58,.35)}
+.jstop:nth-of-type(1){--y:0%}
+.jmob{display:none}
+
+/* booking section */
+.jbook{padding-top:70px!important;padding-bottom:80px!important}
+.jbk{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;padding:40px 44px;border-radius:34px;color:#fff;
+ background:radial-gradient(120% 140% at 0% 0%,#2652b8 0%,#0b1f4d 55%,#081639 100%);box-shadow:0 40px 70px -40px rgba(11,31,77,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+.jbk img{width:170px;height:auto;background:#fff;border-radius:22px;padding:12px 16px}
+.jbk h2{color:#fff}.jbk p{color:#cfd8ee}.jbk .fine a{color:#f3cf6a}
+.jbk .btn:not(.p){background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.jbk .jwa{background:#1f9d55!important;border-color:#1f9d55!important}
+
+/* home-page teaser */
+.jteaser{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:24px 28px;border-radius:28px;text-decoration:none;color:inherit}
+.jt-road{position:relative;width:44px;height:110px;border-radius:14px;background:#5d636e;box-shadow:inset 0 0 0 3px #e9e2cc;overflow:hidden}
+.jt-road::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:2px dashed rgba(255,255,255,.75)}
+.jt-road img{position:absolute;left:50%;width:22px;height:auto;margin-left:-11px;animation:jdrive 3.2s ease-in-out infinite}
+@keyframes jdrive{0%{top:110%}100%{top:-50%}}
+.jt-tx{display:flex;flex-direction:column;gap:4px}.jt-tx b{font:700 1.3rem var(--serif);color:var(--navy)}.jt-tx span:last-child{color:var(--mut)}
+.jteaser .btn{margin:0;white-space:nowrap}
+.jteaser:hover .jt-road img{animation-duration:1.6s}
+
+/* tablet + phone: no pinning, the story plays as each chapter scrolls past */
+@media (max-width:999px){
+ .jrail{display:none}
+ .jmob{display:block;position:fixed;left:0;right:0;top:0;height:4px;z-index:61;background:rgba(11,31,77,.08)}
+ .jmob i{display:block;height:100%;background:linear-gradient(90deg,#c8960c,#e9b93a);transform-origin:0 50%;transform:scaleX(var(--jp,0))}
+ .jsc,.jsc.first,.jsc.last{height:auto;padding:0 0 26px}
+ .jsc.first{padding-top:76px}
+ .jst{position:relative;height:auto;overflow:visible}
+ .jsc:not(.first) .jst::before,.jsc:not(.last) .jst::after{display:none}
+ .jart{position:relative;inset:auto;aspect-ratio:1/1;max-height:62vh;width:100%;overflow:hidden;border-radius:0 0 34px 34px}
+ .jsc:not(.first) .jart{border-radius:34px;width:calc(100% - 24px);margin:0 auto}
+ .jcard{position:relative;right:auto;top:auto;width:auto;margin:-46px 14px 0;padding:26px 22px 22px;transform:none;opacity:1}
+ .jnum{left:22px;top:-20px;width:40px;height:40px;font-size:1rem}
+ .jcard .eyebrow{margin-top:14px}
+ .jhint{display:none}
+ .jlogo,.i-bub .bt{display:none}
+ .jtest{grid-template-columns:1fr;justify-items:start;gap:12px}
+ .jbk{grid-template-columns:1fr;padding:30px 22px;text-align:left}
+ .jbk img{width:140px}
+ .jteaser{grid-template-columns:auto 1fr;gap:18px}.jteaser .btn{grid-column:1/-1}
+}
+@media (min-width:700px) and (max-width:999px){
+ .jart{aspect-ratio:16/10;max-height:none}
+ .jcard{margin:-60px auto 0;max-width:640px}
+}
+@media (max-width:420px){
+ .jcard h1{font-size:2.05rem}.jcard h2{font-size:1.6rem}
+ .jskills{gap:8px}.jsk{padding:10px 4px;font-size:.76rem}.jsk svg{width:24px;height:24px}
+ .jring{width:96px;height:96px}.jring b{font-size:1.25rem}
+ .jlist li{padding:8px 12px;font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){
+ .jsc,.jsc.first,.jsc.last{height:auto}
+ .jst{position:relative;height:auto;min-height:100vh}
+ .jhint::before,.jt-road img{animation:none}
+ .i-bub,.stamp,.rlabel{opacity:1}
+}
+
+/* photo-real scenes */
+.jart image{image-rendering:auto}
+.jart .kb,.jart .px{will-change:transform}

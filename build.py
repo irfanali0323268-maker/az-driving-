@@ -5,6 +5,7 @@ Pages are written as clean URLs: /about-us/index.html -> https://azdriving.co.uk
 import os, re, json, html, shutil, glob
 from urllib.parse import quote
 from blog_data import POSTS, DATE as POST_DATE
+import journey as JOURNEY
 
 # ----------------------------------------------------------------- SITE SETTINGS
 # content.json holds everything the owner can change from the admin panel (/admin/): prices, intro offer,
@@ -135,7 +136,7 @@ def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 # ----------------------------------------------------------------- CONTENT
 NAV = [('about-us', 'About Us'), ('driving-courses', 'Courses'), ('pricing', 'Pricing'), ('driving-theory-test', 'Theory Test'),
        ('videos', 'Videos'), ('blog', 'Blog'), ('faqs', 'FAQs'), ('contact', 'Contact')]
-EXTRA = [('success-stories', 'Success Stories'), ('best-driving-school-gloucester', 'Best Driving School'), ('privacy-policy', 'Privacy Policy')]
+EXTRA = [('your-driving-journey', 'Your Driving Journey'), ('success-stories', 'Success Stories'), ('best-driving-school-gloucester', 'Best Driving School'), ('privacy-policy', 'Privacy Policy')]
 NAMES = dict(NAV); NAMES.update(EXTRA); NAMES['index'] = 'Home'
 NAMES.update({'driving-lessons-stroud': 'Driving Lessons in Stroud', 'driving-lessons-tewkesbury': 'Driving Lessons in Tewkesbury', 'driving-lessons-cheltenham': 'Driving Lessons in Cheltenham'})
 AREA_PAGE = {'Stroud': 'driving-lessons-stroud', 'Tewkesbury': 'driving-lessons-tewkesbury', 'Cheltenham': 'driving-lessons-cheltenham'}   # Gloucester is covered by the courses/pricing pages
@@ -238,6 +239,7 @@ PAGES = {  # key: (title, meta description)
  'blog': ('Learner Driver Tips & Test Guides ([[year]]) | AZ Driving School', 'Practical advice from AZ Driving School in Gloucester: how many lessons you need, theory and practical test tips, costs, manual vs automatic and more.'),
  'faqs': ('Driving Lessons FAQs Gloucester: Prices, Tests & Booking', 'Quick answers on driving lessons in Gloucester: prices, booking, manual vs automatic, theory and practical tests, and the areas we cover. Ask us anything.'),
  'contact': ('Book Driving Lessons Gloucester | Call, WhatsApp or Email', f'Book driving lessons in Gloucester, Stroud, Tewkesbury or Cheltenham. Call or WhatsApp {PHONE}, email or send an enquiry. Start learning this week.'),
+ 'your-driving-journey': ('Your Journey to Becoming a Confident Driver | AZ Driving School', 'Scroll through the learner journey with AZ Driving School: first lessons, roundabouts, learning with your instructor, test day and passing. Book your first lesson.'),
  'driving-lessons-stroud': ('Driving Lessons Stroud from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Stroud from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
  'driving-lessons-tewkesbury': ('Driving Lessons Tewkesbury from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Tewkesbury from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
  'driving-lessons-cheltenham': ('Driving Lessons Cheltenham from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Cheltenham from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
@@ -400,6 +402,7 @@ def body_index():
 <p class="fine">First two lessons (2 hours): [[intro_p]] · Call or WhatsApp <a href="tel:{PHONE_D}">{PHONE}</a></p></div>
 <div class="hv">{VID}<i class="orb o1" aria-hidden="true"></i><i class="orb o2" aria-hidden="true"></i><i class="orb o3" aria-hidden="true"></i><div class="chip gl" style="top:-4%;left:-3%">Manual &amp; Automatic</div><div class="chip gl" style="top:44%;right:-4%;animation-delay:-2s">From £[[intro_hr]] / hour</div><div class="chip gl" style="bottom:-19%;left:34%;animation-delay:-4s">4 areas covered</div></div></section>
 <section class="w rv"><div class="gl stats">{stats}</div></section>
+{JOURNEY.teaser()}
 {trust_strip()}
 <section class="w two"><div class="rv"><span class="eyebrow">About us</span><h2>Your trusted driving school in <span class="brv" data-blob="9" data-words="Stroud|Tewkesbury|Cheltenham">Gloucester</span></h2>
 <p>AZ Driving School pairs more than 15 years of experience with friendly, professional instruction. Whether you have never sat behind the wheel or you are returning after a break, every lesson is planned around you: your pace, your confidence and your goals.</p>
@@ -682,7 +685,7 @@ def body_area(area):
       + f'<section class="w">{sec_head("Other areas", "We also teach in <span class=gr>these areas</span>")}<div class="grid">{oth}</div></section>'
       + CTA(f'Ready to start driving in {area}?', 'Call, WhatsApp or send an enquiry and we will help you choose the right lessons.'))
 
-BODIES = {'videos': body_videos, 'best-driving-school-gloucester': body_best, 'privacy-policy': body_privacy, 'blog': body_blog, 'index': body_index, 'about-us': body_about, 'driving-courses': body_courses, 'driving-theory-test': body_theory,
+BODIES = {'your-driving-journey': lambda: JOURNEY.body_journey(PHONE, PHONE_D, WA, quote), 'videos': body_videos, 'best-driving-school-gloucester': body_best, 'privacy-policy': body_privacy, 'blog': body_blog, 'index': body_index, 'about-us': body_about, 'driving-courses': body_courses, 'driving-theory-test': body_theory,
           'success-stories': body_success, 'pricing': body_pricing, 'faqs': body_faqs, 'contact': body_contact,
           'driving-lessons-stroud': lambda: body_area('Stroud'), 'driving-lessons-tewkesbury': lambda: body_area('Tewkesbury'), 'driving-lessons-cheltenham': lambda: body_area('Cheltenham')}
 

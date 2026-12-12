@@ -138,3 +138,10 @@ Home and Success Stories show a "What our learners say" section. It stays hidden
 AREA PAGES + QUICK BOOKING FORM
 - New pages: /driving-lessons-stroud/, /driving-lessons-tewkesbury/, /driving-lessons-cheltenham/ (edit the text in build.py > AREA_INFO). They are in the sitemap, footer and home page area cards.
 - Quick booking form (name, phone, postcode, lesson type, best times) is on the home page and each area page. It uses api/contact.js, so it needs the same SMTP settings as the contact form. Email is optional there.
+
+ANIMATED JOURNEY PAGE (/your-driving-journey/)
+The scroll story lives in three files: journey.py (the page and all SVG illustrations, imported by build.py),
+assets/journey/journey.css (layout) and assets/journey/journey.js (scroll engine, no libraries).
+Desktop (1000px+): each chapter is pinned while you scroll. Phones/tablets: chapters play as they scroll past, nothing is pinned.
+Visitors with "reduce motion" switched on see still scenes. The home page links to it from the box under the stats.
+To change wording, edit journey.py, then run python3 build.py as usual.
