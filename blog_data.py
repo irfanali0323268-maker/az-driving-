@@ -9,7 +9,7 @@ POSTS = [
  dict(
   slug='how-many-driving-lessons-do-you-need',
   title='How Many Driving Lessons Do You Need to Pass?',
-  seo='How Many Driving Lessons Do You Need? | AZ Driving School',
+  seo='How Many Driving Lessons Do You Need to Pass? ([[year]])',
   desc='How many driving lessons will you need to pass your test? What the DVSA average means, what changes it, and how to plan your lessons in Gloucester.',
   img='/assets/courses/course-4.webp', tag='Learning to drive', mins=5,
   excerpt='The honest answer to the question every learner asks, and what actually changes the number.',
@@ -35,7 +35,7 @@ POSTS = [
  dict(
   slug='manual-or-automatic-driving-lessons',
   title='Manual or Automatic Driving Lessons: Which Should You Choose?',
-  seo='Manual or Automatic Driving Lessons? Which to Choose',
+  seo='Manual or Automatic Lessons? Pros, Cons & Costs Compared',
   desc='Manual or automatic driving lessons? Compare the licence you earn, learning curve, cost and who each suits, then choose with confidence in Gloucester.',
   img='/assets/courses/course-2.webp', tag='Choosing lessons', mins=5,
   excerpt='A plain comparison of manual and automatic lessons, and the licence rules that matter.',
@@ -68,7 +68,7 @@ POSTS = [
  dict(
   slug='driving-test-day-what-to-expect',
   title='Practical Driving Test: What to Expect on the Day',
-  seo='Practical Driving Test: What to Expect | AZ Driving',
+  seo='Driving Test Day: What Happens, Step by Step ([[year]])',
   desc='What happens in the UK practical driving test: eyesight check, show me tell me, independent driving, manoeuvres, faults and what to bring on test day.',
   img='/assets/courses/course-5.webp', tag='Test day', mins=6,
   excerpt='From the eyesight check to the result, a clear walk-through of the car driving test.',
@@ -100,7 +100,7 @@ POSTS = [
  dict(
   slug='theory-test-tips',
   title='Theory Test Tips: How to Pass First Time',
-  seo='Theory Test Tips: How to Pass First Time | AZ Driving School',
+  seo='Theory Test Tips: How to Pass First Time ([[year]] Guide)',
   desc='Practical UK car theory test tips: format, pass marks, hazard perception, how to revise, and why you should only book through GOV.UK.',
   img='/assets/courses/course-6.webp', tag='Theory test', mins=5,
   excerpt='The format, the pass marks and a revision plan that works, plus the booking trap to avoid.',
@@ -130,7 +130,7 @@ POSTS = [
  dict(
   slug='cost-of-learning-to-drive',
   title='How Much Does It Cost to Learn to Drive in Gloucester?',
-  seo='Cost of Learning to Drive in Gloucester | AZ Driving School',
+  seo='Cost of Learning to Drive in [[year]]: Full UK Price Breakdown',
   desc='What learning to drive costs in Gloucester: lessons from £[[from]] an hour, block discounts, provisional licence, theory and practical test fees explained.',
   img='/assets/courses/course-8.webp', tag='Costs', mins=5,
   excerpt='Lessons, block bookings and government fees, added up in plain English.',
@@ -198,7 +198,7 @@ POSTS = [
  dict(
   slug='provisional-licence-guide',
   title='How to Get Your Provisional Driving Licence',
-  seo='How to Get a Provisional Driving Licence (UK) | AZ Driving',
+  seo='How to Get a Provisional Licence in [[year]]: Step by Step',
   desc='Step by step guide to applying for your first UK provisional driving licence: age rules, what you need, the fee and what to do next.',
   img='/assets/courses/course-3.webp', tag='Getting started', mins=4,
   excerpt='Age rules, what you need and how to apply, so you can book your first lesson.',
@@ -234,7 +234,7 @@ POSTS = [
  dict(
   slug='motorway-lessons-and-pass-plus',
   title='Motorway Lessons and Pass Plus: Are They Worth It?',
-  seo='Motorway Lessons & Pass Plus: Worth It? | AZ Driving School',
+  seo='Pass Plus & Motorway Lessons: Are They Worth It? ([[year]])',
   desc='Motorway lessons and Pass Plus explained: who they suit, what you learn, and how they build confidence after you pass your driving test.',
   img='/assets/courses/course-7.webp', tag='After you pass', mins=5,
   excerpt='Why many new drivers add motorway practice or Pass Plus once they have their licence.',
@@ -259,7 +259,7 @@ POSTS = [
  dict(
   slug='how-to-book-your-driving-test',
   title='How to Book Your Driving Test: Step-by-Step Guide',
-  seo='How to Book Your Driving Test (UK) | AZ Driving School',
+  seo='How to Book Your Driving Test in [[year]] (and Avoid Scams)',
   desc='How to book your practical driving test on GOV.UK: what you need, what it costs, how to avoid scam sites and when to book. A simple guide for UK learners.',
   img='/assets/courses/course-5.webp', tag='Test day', mins=5, date='2026-11-30',
   excerpt='Everything you need before you book, how much it costs and how to avoid paying too much.',
@@ -286,7 +286,7 @@ POSTS = [
  dict(
   slug='driving-test-faults-and-fail-reasons',
   title='Driving Test Faults: The Most Common Reasons People Fail',
-  seo='Driving Test Faults and Common Reasons for Failing',
+  seo='How Many Minors Can You Get? Driving Test Faults Explained',
   desc='How driving test faults work, how many you can make and the most common reasons learners fail, with practical tips to avoid them. UK practical test guide.',
   img='/assets/courses/course-3.webp', tag='Test day', mins=6, date='2026-11-30',
   excerpt='How faults are marked, how many you are allowed and the mistakes examiners see most often.',
@@ -322,7 +322,7 @@ POSTS = [
  dict(
   slug='show-me-tell-me-questions',
   title='Show Me Tell Me Questions: How They Work and How to Prepare',
-  seo='Show Me Tell Me Questions: Driving Test Guide',
+  seo='Show Me Tell Me Questions ([[year]]): Easy Driving Test Guide',
   desc='How the show me tell me questions work on the UK driving test, what happens if you get one wrong and simple ways to learn the answers before test day.',
   img='/assets/courses/course-1.webp', tag='Test day', mins=4, date='2026-11-30',
   excerpt='Two short vehicle safety questions on every test. Here is how they work and how to learn them.',
@@ -356,7 +356,7 @@ POSTS = [
  dict(
   slug='driving-test-manoeuvres-guide',
   title='Driving Test Manoeuvres: Parking, Reversing and Emergency Stops',
-  seo='Driving Test Manoeuvres: Parking and Reversing Guide',
+  seo='Driving Test Manoeuvres: Easy Parking & Reversing Guide',
   desc='A clear guide to the manoeuvres on the UK driving test: parallel park, bay park, pull up on the right and the emergency stop, with tips for each.',
   img='/assets/courses/course-8.webp', tag='Test skills', mins=6, date='2026-11-30',
   excerpt='The manoeuvres you can be asked to do, plus simple tips so they feel calm and controlled.',
@@ -389,7 +389,7 @@ POSTS = [
  dict(
   slug='roundabout-driving-tips',
   title='How to Drive Roundabouts: Lanes, Signals and Mini Roundabouts',
-  seo='How to Drive Roundabouts: Lanes, Signals, Tips',
+  seo='How to Drive Roundabouts: Lanes, Signals & Easy Tips',
   desc='How to approach and exit UK roundabouts with confidence: which lane to use, when to signal, giving way, mini roundabouts and common learner mistakes.',
   img='/assets/courses/course-4.webp', tag='Test skills', mins=5, date='2026-11-30',
   excerpt='A plain guide to lane choice, signalling and giving way, including mini roundabouts.',
@@ -424,7 +424,7 @@ POSTS = [
  dict(
   slug='first-driving-lesson-what-to-expect',
   title='Your First Driving Lesson: What to Expect and What to Bring',
-  seo='First Driving Lesson: What to Expect and Bring',
+  seo='First Driving Lesson: What to Expect (and What to Bring)',
   desc='Nervous about your first driving lesson? Here is what to bring, what you will do and how to get the most from it. Friendly guide from AZ Driving School.',
   img='/assets/courses/course-6.webp', tag='Getting started', mins=4, date='2026-11-30',
   excerpt='What to bring, what happens in the car and how to feel at ease from minute one.',
@@ -459,7 +459,7 @@ POSTS = [
  dict(
   slug='learn-to-drive-at-17-and-over',
   title='How Old Do You Have to Be to Learn to Drive in the UK?',
-  seo='Learning to Drive: Minimum Age and When to Start',
+  seo='What Age Can You Start Learning to Drive in the UK?',
   desc='How old you have to be to start learning to drive in the UK, when you can apply for a provisional licence and what to do at 17 or at any age as an adult.',
   img='/assets/courses/course-7.webp', tag='Getting started', mins=4, date='2026-11-30',
   excerpt='The minimum ages, the licence timeline and why it is never too late to start.',
@@ -521,7 +521,7 @@ POSTS = [
  dict(
   slug='what-to-do-if-you-fail-your-driving-test',
   title='Failed Your Driving Test? What to Do Next',
-  seo='Failed Your Driving Test? What To Do Next',
+  seo='Failed Your Driving Test? What to Do Next & When to Rebook',
   desc='Failed your practical driving test? Here is what happens next, how soon you can rebook, how to use your feedback and how to pass next time. Friendly advice.',
   img='/assets/courses/course-1.webp', tag='Test day', mins=4, date='2026-11-30',
   excerpt='Failing is common and fixable. Here is how to bounce back and plan your next attempt.',
@@ -550,7 +550,7 @@ POSTS = [
  dict(
   slug='new-driver-rules-after-passing',
   title='Just Passed Your Test? New Driver Rules You Need to Know',
-  seo='New Driver Rules After Passing Your Test (UK)',
+  seo='New Driver Rules: 6 Points and Your First 2 Years (UK)',
   desc='What happens after you pass your driving test: the two-year new driver rule, six points, P plates, insurance tips and building confidence early on.',
   img='/assets/courses/course-7.webp', tag='After you pass', mins=5, date='2026-11-30',
   excerpt='The six-point rule, P plates, insurance and how to build confidence in your first months.',
@@ -576,7 +576,7 @@ POSTS = [
  dict(
   slug='hazard-perception-test-tips',
   title='Hazard Perception Test: How It Works and How to Score Higher',
-  seo='Hazard Perception Test Tips: How to Score Higher',
+  seo='Hazard Perception Test Tips: How to Score Higher and Pass',
   desc='How the UK hazard perception test is scored, what a developing hazard is, the pass mark and practical tips to improve your clicking before your theory test.',
   img='/assets/courses/course-6.webp', tag='Theory test', mins=5, date='2026-11-30',
   excerpt='How scoring works, what to click on and the mistakes that cost points.',
@@ -607,7 +607,7 @@ POSTS = [
  dict(
   slug='stopping-distances-explained',
   title='Stopping Distances Explained: Thinking and Braking Distance',
-  seo='Stopping Distances Explained (UK Highway Code)',
+  seo='Stopping Distances 20-70mph Explained (Highway Code)',
   desc='How far does a car need to stop? Thinking distance and braking distance at 20 to 70mph from the Highway Code, and what makes stopping take longer.',
   img='/assets/courses/course-3.webp', tag='Road safety', mins=4, date='2026-11-30',
   excerpt='The Highway Code stopping distances at each speed and what makes them longer.',
@@ -644,7 +644,7 @@ POSTS = [
  dict(
   slug='highway-code-hierarchy-of-road-users',
   title='The Highway Code Hierarchy of Road Users Explained',
-  seo='Highway Code Hierarchy of Road Users Explained',
+  seo='Highway Code Hierarchy of Road Users: What Learners Need',
   desc='What the Highway Code hierarchy of road users means for learner drivers: giving way to pedestrians and cyclists, passing distances and the Dutch reach.',
   img='/assets/courses/course-5.webp', tag='Road safety', mins=5, date='2026-11-30',
   excerpt='What changed in 2022 and how it affects the way you drive around pedestrians and cyclists.',
@@ -669,7 +669,7 @@ POSTS = [
  dict(
   slug='how-to-choose-a-driving-instructor',
   title='How to Choose a Driving Instructor in Gloucestershire',
-  seo='How to Choose a Driving Instructor: What to Look For',
+  seo='How to Choose a Good Driving Instructor: What to Check',
   desc='How to choose a good driving instructor: check the green ADI badge, ask the right questions, compare prices and learn what makes a lesson worth paying for.',
   img='/assets/courses/course-2.webp', tag='Choosing lessons', mins=5, date='2026-11-30',
   excerpt='The badge to check, the questions to ask and the signs of a good instructor and driving school.',

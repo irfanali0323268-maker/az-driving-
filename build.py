@@ -102,6 +102,8 @@ TOK = {'intro': money(_M['intro']), 'intro_hr': money(_M['intro'] / 2), 'intro_a
        'from': money(_lo), 'range': ('£%s-£%s' % (money(_lo), money(_hi))) if _lo != _hi else '£' + money(_lo),
        'fee_prov': money(_F['provisional']), 'fee_theory': money(_F['theory']), 'fee_wd': money(_F['practical_weekday']), 'fee_ev': money(_F['practical_evening']),
        'fee_total': money(_F['provisional'] + _F['theory'] + _F['practical_weekday']), 'ex30': money_c(30 * _M['standard'])}
+import datetime as _dt
+TOK['year'] = str(_dt.date.today().year)  # titles say the current year; updates on each deploy
 _TOKRE = re.compile(r'\[\[(' + '|'.join(TOK) + r')\]\]')
 def fill(t):
     t = _TOKRE.sub(lambda m: TOK[m.group(1)], t)
@@ -171,6 +173,8 @@ FAQ = [
   ('Does AZ Driving School cover Cheltenham and Stroud?', 'Yes. We offer lessons in Gloucester, Stroud, Tewkesbury and Cheltenham.'),
   ('How many lessons will I need?', 'It varies for each learner. Your instructor will assess your progress and advise honestly.'),
   ('Do you teach complete beginners?', 'Yes. Our beginner lessons start from lesson one, at your own pace.'),
+  ('How old do I need to be to start driving lessons?', 'You can apply for a provisional licence from 15 years and 9 months, and start driving a car on public roads from your 17th birthday.'),
+  ('What do I need to bring to my first lesson?', 'Bring your provisional driving licence and your glasses or contact lenses if you need them to drive. Wear comfortable, flat shoes.'),
   ('I have not driven for a while. Can you help?', 'Yes. Refresher lessons are designed to rebuild your confidence after a break.')]),
  ('Manual & Automatic Lessons', [
   ('Do you offer both manual and automatic lessons?', 'Yes, manual and automatic lessons are available.'),
@@ -179,6 +183,7 @@ FAQ = [
  ('Pricing & Payments', [
   ('How much does a lesson cost?', 'A standard one-hour lesson is [[std_p]]. The same prices apply in Gloucester, Stroud, Tewkesbury and Cheltenham. Please confirm availability and pricing before booking.'),
   ('How much do driving lessons cost in Gloucester?', 'A standard one-hour lesson is [[std_p]] and your first two lessons (2 hours) are [[intro_p]]. A block of 5 lessons is £[[b5_m]] manual or £[[b5_a]] automatic, and a block of 10 is £[[b10_m]] manual or £[[b10_a]] automatic.'),
+  ('How much does it cost to get a driving licence in total?', 'The official fees are £[[fee_prov]] for a provisional licence, £[[fee_theory]] for the theory test and £[[fee_wd]] for a weekday practical test (£[[fee_ev]] evenings, weekends and bank holidays). That is £[[fee_total]] in fees, plus your lessons.'),
   ('Do you offer block bookings?', 'Yes. A block of 5 lessons is £[[b5_m]] manual or £[[b5_a]] automatic, and a block of 10 lessons is £[[b10_m]] manual or £[[b10_a]] automatic. The same prices apply in every area we cover.')]),
  ('Booking & Scheduling', [
   ('How do I book?', f'Call or WhatsApp {PHONE}, email {EMAIL} or use the contact form.'),
@@ -188,9 +193,13 @@ FAQ = [
   ('Can I take intensive lessons?', 'Intensive lessons are available for learners with a deadline. Please ask about availability.')]),
  ('Driving Theory Tests', [
   ('What is in the car theory test?', '50 multiple-choice questions in 57 minutes (pass mark 43), then hazard perception: 14 clips (pass mark 44 out of 75).'),
+  ('How long is a theory test pass valid?', 'Your theory test certificate lasts 2 years. You need to pass your practical test within that time, or take the theory test again.'),
   ('How can I prepare for my UK driving theory test?', 'Study the Highway Code, practise multiple-choice and hazard perception questions, then book through GOV.UK. Our theory test page has a practice quiz.')]),
  ('Practical Driving Tests', [
-  ('How do I book a practical test?', 'Practical tests are booked through GOV.UK. Your instructor can advise when you are ready.')]),
+  ('How do I book a practical test?', 'Practical tests are booked through GOV.UK. Your instructor can advise when you are ready.'),
+  ('How long is the practical driving test?', 'About 40 minutes. It includes an eyesight check, show me tell me questions, around 20 minutes of independent driving and usually one manoeuvre.'),
+  ('How many minors can I get and still pass?', 'You pass with up to 15 driving faults (minors) and no serious or dangerous faults.'),
+  ('What happens if I fail my driving test?', 'You can book another test straight away, but the date must be at least 10 working days later. Use your examiner feedback to focus your next lessons.')]),
  ('Driving Instructor Training', [
   ('Do you train instructors?', f'For information about instructor training, please call {PHONE} or email {EMAIL}.')]),
 ]
@@ -217,21 +226,21 @@ GALLERY_ALT = {
 GALLERY_DIM = {n: ((640, 853) if n not in (5, 13, 8, 9, 12) else ((640, 640) if n in (5, 13) else (484, 860))) for n in GALLERY_ALT}
 
 PAGES = {  # key: (title, meta description)
- 'index': ('AZ Driving School Gloucester | Manual & Automatic Lessons', 'AZ Driving School offers manual and automatic driving lessons in Gloucester, Stroud, Tewkesbury and Cheltenham. Friendly instructors. Book your first lesson.'),
- 'about-us': ('About AZ Driving School | Gloucester Driving Instructors', 'Learn about AZ Driving School, a Gloucester driving school with 15+ years of experience, friendly instructors and a safety-first, personalised approach.'),
- 'driving-courses': ('Driving Lessons Gloucester | Manual, Automatic & Intensive', 'Manual, automatic, beginner, intensive, refresher, motorway, Pass Plus and eco driving lessons in Gloucester. See who each course suits and book.'),
- 'driving-theory-test': ('Theory Test Practice Quiz & Guide | AZ Driving School', 'Prepare for the UK car theory test: 50 questions, hazard perception, road signs, a free practice quiz and the official GOV.UK booking link.'),
- 'success-stories': ('Learner Success Stories | AZ Driving School Gloucester', 'See photos of AZ Driving School learners in Gloucester, Stroud, Tewkesbury and Cheltenham, and start your own driving journey with us.'),
- 'pricing': ('Driving Lesson Prices Gloucester | From £[[from]] an Hour', 'Driving lesson prices in Gloucester from £[[from]] an hour. Manual and automatic rates, block bookings, Pass Plus and refresher lessons, also in Stroud, Tewkesbury and Cheltenham.'),
+ 'index': ('Driving Lessons Gloucester from £[[from]]/hr | AZ Driving School', "Patient, friendly instructors for manual & automatic lessons in Gloucester, Stroud, Tewkesbury & Cheltenham. 15+ years' experience. Book your first lesson."),
+ 'about-us': ('About AZ Driving School | 15+ Years Teaching in Gloucester', 'Meet AZ Driving School: 15+ years helping Gloucester learners with patient, safety-first lessons in manual and automatic cars, tailored to how you learn.'),
+ 'driving-courses': ('Driving Courses Gloucester | Beginner, Intensive & Pass Plus', 'Beginner, intensive, refresher, motorway, Pass Plus & eco lessons in manual or automatic cars around Gloucester. Find the course that fits you and book today.'),
+ 'driving-theory-test': ('Free Theory Test Practice Quiz ([[year]]) | AZ Driving School', 'Try our free UK car theory test practice quiz, then learn the 50-question format, pass marks, hazard perception tips and how to book safely on GOV.UK.'),
+ 'success-stories': ('Learner Success Stories | AZ Driving School Gloucester', 'Real AZ Driving School learners from Gloucester, Stroud, Tewkesbury and Cheltenham. See their photos and start your own driving journey with us today.'),
+ 'pricing': ('Driving Lesson Prices Gloucester [[year]] | From £[[from]] an Hour', '[[year]] driving lesson prices in Gloucester: manual £[[std_m]]/hr, automatic £[[std_a]]/hr, first 2 hours from £[[intro]], plus block booking discounts. See every price.'),
  'videos': ('Driving School Videos | AZ Driving School Gloucester', 'Watch AZ Driving School in 30 seconds: friendly instructors, manual and automatic lessons and instructor training in Gloucester, Stroud and Cheltenham.'),
- 'best-driving-school-gloucester': ('Best Driving School in Gloucester 2026 | How to Choose', 'How to choose the best driving school in Gloucester in 2026: what to compare, questions to ask, and how AZ Driving School measures up on prices and areas.'),
+ 'best-driving-school-gloucester': ('Best Driving School in Gloucester? [[year]] Guide to Choosing', 'How to choose the best driving school in Gloucester in 2026: what to compare, questions to ask, and how AZ Driving School measures up on prices and areas.'),
  'privacy-policy': ('Privacy Policy | AZ Driving School', 'How AZ Driving School collects, uses and protects your personal information when you use our website, enquiry form, phone or WhatsApp.'),
- 'blog': ('Driving Lesson Tips & Guides | AZ Driving School Blog', 'Practical advice from AZ Driving School in Gloucester: how many lessons you need, theory and practical test tips, costs, manual vs automatic and more.'),
- 'faqs': ('Driving Lessons FAQs | AZ Driving School Gloucester', 'Answers about driving lessons in Gloucester: prices, booking, manual and automatic lessons, theory tests, practical tests and the areas we cover.'),
- 'contact': ('Book Driving Lessons Gloucester | Contact AZ Driving School', f'Book driving lessons in Gloucester. Call or WhatsApp {PHONE}, email {EMAIL} or send an enquiry. Covering Stroud, Tewkesbury and Cheltenham.'),
- 'driving-lessons-stroud': ('Driving Lessons Stroud | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Stroud from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
- 'driving-lessons-tewkesbury': ('Driving Lessons Tewkesbury | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Tewkesbury from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
- 'driving-lessons-cheltenham': ('Driving Lessons Cheltenham | Manual & Automatic | AZ Driving School', 'Manual and automatic driving lessons in Cheltenham from £[[from]] an hour. Friendly, patient instructors. First two lessons (2 hours): [[intro_p]]. Book with AZ Driving School.'),
+ 'blog': ('Learner Driver Tips & Test Guides ([[year]]) | AZ Driving School', 'Practical advice from AZ Driving School in Gloucester: how many lessons you need, theory and practical test tips, costs, manual vs automatic and more.'),
+ 'faqs': ('Driving Lessons FAQs Gloucester: Prices, Tests & Booking', 'Quick answers on driving lessons in Gloucester: prices, booking, manual vs automatic, theory and practical tests, and the areas we cover. Ask us anything.'),
+ 'contact': ('Book Driving Lessons Gloucester | Call, WhatsApp or Email', f'Book driving lessons in Gloucester, Stroud, Tewkesbury or Cheltenham. Call or WhatsApp {PHONE}, email or send an enquiry. Start learning this week.'),
+ 'driving-lessons-stroud': ('Driving Lessons Stroud from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Stroud from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
+ 'driving-lessons-tewkesbury': ('Driving Lessons Tewkesbury from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Tewkesbury from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
+ 'driving-lessons-cheltenham': ('Driving Lessons Cheltenham from £[[from]]/hr | AZ Driving School', 'Manual & automatic driving lessons in Cheltenham from £[[from]]/hr with patient local instructors. First 2 hours from £[[intro]]. Book your first lesson today.'),
 }
 PAGE_IMAGES = {'blog': [p['img'] for p in POSTS], 'videos': [PROMO_POSTER],
  'index': [f'/assets/gallery/photo-{i}.webp' for i in list(range(28, 35)) + list(range(1, 9)) + [20, 21, 22, 23]],
@@ -807,8 +816,18 @@ def write(path, s):
 for old in glob.glob('*.html'):
     if old.startswith('google'): continue  # keep Google Search Console verification file
     os.remove(old)
+OFFICIAL = [('https://www.gov.uk/apply-first-provisional-driving-licence', 'Apply for a provisional licence'),
+            ('https://www.gov.uk/book-theory-test', 'Book your theory test'),
+            ('https://www.gov.uk/book-driving-test', 'Book your practical test'),
+            ('https://www.gov.uk/change-driving-test', 'Change or cancel a test'),
+            ('https://www.gov.uk/guidance/the-highway-code', 'The Highway Code')]
+OFFICIAL_ON = {'driving-theory-test', 'faqs', 'pricing', 'blog', 'driving-courses'}  # pages that show the official GOV.UK links
+def official():
+    return ('<section class="w rv"><div class="rel"><b>Official GOV.UK links:</b> '
+            + ''.join(f'<a href="{u}" target="_blank" rel="noopener">{lbl}</a>' for u, lbl in OFFICIAL) + '</div></section>')
 for k, (t, d) in PAGES.items():
     b = BODIES[k]()
+    if k in OFFICIAL_ON: b += official()
     if k in RELATED:
         b += ('<section class="w rv"><div class="rel"><b>Related:</b> ' + ''.join(f'<a href="{L(x)}">{lbl}</a>' for x, lbl in RELATED[k]) + '</div>'
               + (f'<p class="fine">Page last updated: {TODAY_H}.</p>' if k in UPDATED else '') + '</section>')
