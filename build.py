@@ -305,7 +305,7 @@ def gallery(n, h2='Our learners', sub='Photos of AZ Driving School learners, sha
 
 def reviews_block():
     # filled in by app.js from /api/reviews (live Google reviews); stays hidden until real reviews arrive
-    return ('<section class="w rv" id="grv" aria-labelledby="grv-h" hidden>' + sec_head("Google reviews", "What our learners <span class=gr>say</span>", "Real Google reviews from our learners in Gloucester and Guildford.").replace("<h2>", "<h2 id=grv-h>")
+    return ('<section class="w rv" id="grv" aria-labelledby="grv-h" hidden>' + sec_head("Google reviews", "What our learners <span class=gr>say</span>", "Real Google reviews from our learners in Gloucester.").replace("<h2>", "<h2 id=grv-h>")
             + '<div class="grv-sum" id="grv-sum"></div><div class="grid grv-list" id="grv-list"></div>'
             + '<div class="row c grv-by"><a class="btn p gold" id="grv-link" href="https://www.google.com/search?kgmid=%2Fg%2F11yjzjtn38&amp;q=AZ+Driving+School+%28Gloucester%29" target="_blank" rel="noopener">See Gloucester reviews on Google</a></div><p class="fine grv-by">Reviews and ratings are from Google.</p></section>')
 
